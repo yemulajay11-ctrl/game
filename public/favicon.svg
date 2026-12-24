@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#1E1B15"/>
+      <stop offset="65%" stop-color="#0D0D10"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DC7E"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9A7619"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" stroke="url(#gold)" stroke-opacity="0.32" stroke-width="3"/>
+  <!-- Stylized Detective / Masquerade Emblem -->
+  <path d="M126 226C126 170 184 128 256 128C328 128 386 170 386 226C386 294 330 356 256 382C182 356 126 294 126 226Z" fill="#141418" stroke="url(#gold)" stroke-width="10"/>
+  <!-- Left Gold Eye -->
+  <path d="M174 224C190 205 218 205 234 224C218 242 190 242 174 224Z" fill="url(#gold)"/>
+  <!-- Right Crimson Imposter Eye -->
+  <path d="M278 224C294 205 322 205 338 224C322 242 294 242 278 224Z" fill="url(#crimson)"/>
+  <!-- Question / Mystery Crest -->
+  <path d="M236 284C236 272 245 264 256 264C267 264 276 272 276 284C276 294 266 299 260 305C257 308 256 312 256 318" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="340" r="8" fill="url(#gold)"/>
+</svg>

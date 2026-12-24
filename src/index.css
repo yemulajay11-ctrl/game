@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+
+  --color-obsidian: #101114;
+  --color-charcoal: #18191D;
+  --color-surface: #1D1E24;
+
+  --color-champagne: #D8C08E;
+  --color-champagne-light: #E9D6AE;
+  --color-system-blue: #5E9EFF;
+  --color-system-red: #FF453A;
+  --color-system-green: #30D158;
+
+  --color-ivory: #F5F5F7;
+  --color-muted: #989AA3;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #101114;
+    color: #F5F5F7;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+.font-display-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-heading {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Subtle macOS Sequoia / visionOS ambient backdrop — no harsh glow or neon */
+.bg-apple-ambient {
+  background:
+    radial-gradient(ellipse 75% 45% at 50% -12%, rgba(216, 192, 142, 0.085), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 90% 15%, rgba(94, 158, 255, 0.055), transparent 58%),
+    linear-gradient(180deg, #101114 0%, #121317 55%, #101114 100%);
+}
+
+/* Frosted glass containers */
+.surface-card {
+  background: linear-gradient(180deg, rgba(28, 29, 34, 0.78) 0%, rgba(22, 23, 27, 0.84) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 12px 32px -12px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.surface-card-gold {
+  background: linear-gradient(180deg, rgba(37, 34, 28, 0.82) 0%, rgba(24, 24, 27, 0.88) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(216, 192, 142, 0.28);
+  box-shadow:
+    0 16px 38px -16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(233, 214, 174, 0.14);
+}
+
+.surface-card-blue {
+  background: linear-gradient(180deg, rgba(25, 31, 42, 0.82) 0%, rgba(22, 24, 29, 0.88) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(94, 158, 255, 0.28);
+  box-shadow:
+    0 16px 38px -16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(94, 158, 255, 0.14);
+}
+
+.surface-card-imposter {
+  background: linear-gradient(180deg, rgba(44, 23, 25, 0.86) 0%, rgba(25, 19, 21, 0.92) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 69, 58, 0.34);
+  box-shadow:
+    0 18px 42px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 105, 97, 0.16);
+}
+
+.apple-glass-nav {
+  background: rgba(24, 25, 29, 0.76);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 12px 34px -8px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.apple-grouped-row {
+  background: rgba(24, 25, 29, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Primary champagne gold CTA — crisp, subtle elevation, tactile press */
+.btn-gold-primary {
+  background: linear-gradient(180deg, #E5CEA0 0%, #D4B983 100%);
+  color: #101114;
+  box-shadow:
+    0 8px 20px -8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, opacity 0.14s ease;
+}
+
+.btn-gold-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.btn-gold-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-apple-secondary {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #F5F5F7;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
+}
+
+.btn-apple-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.btn-apple-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Safe area helpers */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Focus-visible ring for keyboard accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #5E9EFF;
+  outline-offset: 2px;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
