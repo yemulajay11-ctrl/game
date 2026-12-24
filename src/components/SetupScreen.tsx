@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
-  Check,
   Eye,
   EyeOff,
   FolderPlus,
@@ -18,8 +18,13 @@ import {
 } from 'lucide-react';
 import type { Category, Difficulty, GameConfig, GameMode, TimerDuration } from '../types/game';
 import { clampImposterCount, getMaxImposters, getWordsForDifficulty } from '../utils/gameLogic';
+import { triggerHaptic } from '../utils/haptics';
 import { soundEngine } from '../utils/sound';
-import { CategoryIcon } from './CategoryIcon';
+import { Button } from './ui/Button';
+import { CategoryCard } from './ui/CategoryCard';
+import { GlassCard } from './ui/GlassCard';
+import { InputField } from './ui/InputField';
+import { PlayerAvatar } from './ui/PlayerAvatar';
 
 interface SetupScreenProps {
   config: GameConfig;
@@ -28,6 +33,7 @@ interface SetupScreenProps {
   onChangeConfig: (next: GameConfig) => void;
   onStartGame: () => void;
   onOpenCustomWords: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export function SetupScreen({
@@ -37,6 +43,7 @@ export function SetupScreen({
   onChangeConfig,
   onStartGame,
   onOpenCustomWords,
+  onNotify,
 }: SetupScreenProps) {
   const [newPlayerName, setNewPlayerName] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -80,6 +87,7 @@ export function SetupScreen({
     const clamped = Math.max(3, Math.min(12, targetCount));
     if (clamped === playerCount) return;
 
+    triggerHaptic('light');
     soundEngine.play('tap');
     let nextPlayers = [...config.players];
     if (clamped > playerCount) {
@@ -105,6 +113,7 @@ export function SetupScreen({
     if (playerCount >= 12) return;
     const trimmed = newPlayerName.trim();
     const fallbackName = trimmed || `Player ${playerCount + 1}`;
+    triggerHaptic('light');
     soundEngine.play('tap');
     const nextPlayers = [...config.players, { id: `p_${Date.now()}`, name: fallbackName }];
     onChangeConfig({
@@ -113,6 +122,7 @@ export function SetupScreen({
       imposterCount: clampImposterCount(config.imposterCount, nextPlayers.length),
     });
     setNewPlayerName('');
+    onNotify?.(`Added ${fallbackName}`);
   };
 
   const handleUpdatePlayerName = (id: string, name: string) => {
@@ -124,6 +134,7 @@ export function SetupScreen({
 
   const handleRemovePlayer = (id: string) => {
     if (playerCount <= 3) return;
+    triggerHaptic('light');
     soundEngine.play('tap');
     const nextPlayers = config.players.filter((p) => p.id !== id);
     onChangeConfig({
@@ -134,6 +145,7 @@ export function SetupScreen({
   };
 
   const handleToggleCategory = (catId: string) => {
+    triggerHaptic('light');
     soundEngine.play('tap');
     const exists = config.selectedCategoryIds.includes(catId);
     const nextIds = exists
@@ -181,7 +193,7 @@ export function SetupScreen({
   return (
     <div className="flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-36 max-w-3xl mx-auto w-full space-y-5">
       <div>
-        <span className="text-xs font-medium text-[#D8C08E]">
+        <span className="text-xs font-medium text-[#DEC492]">
           {isContinuous ? 'Continuous Play · Step 1' : 'Quick Game · Setup'}
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7] mt-0.5">
@@ -190,32 +202,32 @@ export function SetupScreen({
       </div>
 
       {/* 1. Players Section */}
-      <section className="surface-card rounded-[24px] p-4 sm:p-5 space-y-4">
+      <GlassCard className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#D8C08E]/12 text-[#D8C08E] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-[12px] bg-[#DEC492]/14 text-[#DEC492] flex items-center justify-center">
               <Users className="w-5 h-5 stroke-[1.75]" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#F5F5F7]">
+              <h2 className="text-base font-semibold text-[#F5F5F7] tabular-nums">
                 Players ({playerCount}/12)
               </h2>
               <p className="text-xs text-[#989AA3]">Minimum 3 players · Pass &amp; Play</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/[0.08]">
+          <div className="flex items-center gap-1 bg-[#101114]/70 p-1 rounded-[13px] border border-white/[0.08]">
             <button
               id="setup-players-dec-btn"
               type="button"
               disabled={playerCount <= 3}
               onClick={() => setPlayerCount(playerCount - 1)}
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-[#F5F5F7] hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              className="w-10 h-10 rounded-[10px] flex items-center justify-center text-[#F5F5F7] hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               aria-label="Decrease player count"
             >
-              <Minus className="w-4 h-4" />
+              <Minus className="w-4 h-4 stroke-[1.75]" />
             </button>
-            <span className="w-8 text-center text-sm font-semibold text-[#D8C08E] tabular-nums">
+            <span className="w-8 text-center text-sm font-semibold text-[#DEC492] tabular-nums">
               {playerCount}
             </span>
             <button
@@ -223,72 +235,80 @@ export function SetupScreen({
               type="button"
               disabled={playerCount >= 12}
               onClick={() => setPlayerCount(playerCount + 1)}
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-[#F5F5F7] hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              className="w-10 h-10 rounded-[10px] flex items-center justify-center text-[#F5F5F7] hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
               aria-label="Increase player count"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 stroke-[1.75]" />
             </button>
           </div>
         </div>
 
-        {/* Editable player list */}
+        {/* Editable player cards with smooth add/remove */}
         <div className="grid sm:grid-cols-2 gap-2.5">
-          {config.players.map((player, idx) => (
-            <div
-              key={player.id}
-              className="min-h-[46px] flex items-center gap-2 bg-black/25 border border-white/[0.08] focus-within:border-[#5E9EFF] rounded-xl px-3 py-1.5"
-            >
-              <span className="text-xs font-semibold text-[#989AA3] w-5 tabular-nums">
-                {idx + 1}.
-              </span>
-              <input
-                type="text"
-                value={player.name}
-                maxLength={22}
-                onChange={(e) => handleUpdatePlayerName(player.id, e.target.value)}
-                placeholder={`Player ${idx + 1}`}
-                aria-label={`Player ${idx + 1} name`}
-                className="flex-1 bg-transparent text-sm text-[#F5F5F7] placeholder:text-[#989AA3]/55 focus:outline-none min-w-0"
-              />
-              {playerCount > 3 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemovePlayer(player.id)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#989AA3] hover:text-[#FF6961] transition-colors cursor-pointer"
-                  aria-label={`Remove ${player.name || `Player ${idx + 1}`}`}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          ))}
+          <AnimatePresence initial={false}>
+            {config.players.map((player, idx) => (
+              <motion.div
+                key={player.id}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.16 }}
+                className="min-h-[52px] flex items-center gap-2.5 bg-[#101114]/65 border border-white/[0.08] focus-within:border-[#B8AFDF] rounded-[15px] px-2.5 py-1.5 transition-colors"
+              >
+                <PlayerAvatar name={player.name || `P${idx + 1}`} size="sm" />
+                <input
+                  type="text"
+                  value={player.name}
+                  maxLength={22}
+                  onChange={(e) => handleUpdatePlayerName(player.id, e.target.value)}
+                  placeholder={`Player ${idx + 1}`}
+                  aria-label={`Player ${idx + 1} name`}
+                  className="flex-1 bg-transparent text-sm font-medium text-[#F5F5F7] placeholder:text-[#989AA3]/55 focus:outline-none min-w-0"
+                />
+                {playerCount > 3 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePlayer(player.id)}
+                    className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#989AA3] hover:text-[#FF6961] hover:bg-[#FF453A]/10 transition-colors cursor-pointer shrink-0"
+                    aria-label={`Remove ${player.name || `Player ${idx + 1}`}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                  </button>
+                )}
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
 
         {/* Quick add player input */}
         {playerCount < 12 && (
           <form onSubmit={handleAddNamedPlayer} className="flex gap-2">
-            <input
-              id="setup-add-player-input"
-              type="text"
-              value={newPlayerName}
-              maxLength={22}
-              onChange={(e) => setNewPlayerName(e.target.value)}
-              placeholder="Add another friend's name..."
-              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-black/25 border border-white/[0.08] focus:border-[#5E9EFF] focus:outline-none text-sm text-[#F5F5F7] placeholder:text-[#989AA3]/55"
-            />
-            <button
+            <div className="flex-1">
+              <InputField
+                id="setup-add-player-input"
+                type="text"
+                value={newPlayerName}
+                maxLength={22}
+                onChange={(e) => setNewPlayerName(e.target.value)}
+                placeholder="Add another friend's name..."
+              />
+            </div>
+            <Button
               id="setup-add-player-btn"
               type="submit"
-              className="min-h-[44px] px-4 py-2 rounded-xl btn-apple-secondary text-xs font-semibold text-[#D8C08E] inline-flex items-center gap-1.5 cursor-pointer"
+              variant="secondary"
+              size="md"
+              className="text-[#DEC492]"
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4 h-4 stroke-[1.75]" />
               <span>Add</span>
-            </button>
+            </Button>
           </form>
         )}
 
         {(hasEmptyName || hasDuplicateNames) && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FF453A]/10 border border-[#FF453A]/25 text-xs text-[#FF6961]">
+          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-[12px] bg-[#FF453A]/10 border border-[#FF453A]/25 text-xs text-[#FF6961]">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
               {hasEmptyName
@@ -297,18 +317,18 @@ export function SetupScreen({
             </span>
           </div>
         )}
-      </section>
+      </GlassCard>
 
       {/* 2. Imposter Count & Discussion Timer */}
       <section className="grid sm:grid-cols-2 gap-4">
-        <div className="surface-card rounded-[24px] p-4 sm:p-5 space-y-3">
+        <GlassCard className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[#F5F5F7]">Imposters</h2>
-            <span className="text-xs text-[#989AA3]">
+            <span className="text-xs text-[#989AA3] tabular-nums">
               {playerCount - effectiveImposters} normal players
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1.5 bg-[#101114]/60 p-1 rounded-[14px] border border-white/[0.07]">
             {[1, 2, 3].map((count) => {
               const allowed = count <= maxImposters;
               const active = effectiveImposters === count;
@@ -319,15 +339,16 @@ export function SetupScreen({
                   type="button"
                   disabled={!allowed}
                   onClick={() => {
+                    triggerHaptic('light');
                     soundEngine.play('tap');
                     onChangeConfig({ ...config, imposterCount: count });
                   }}
-                  className={`min-h-[46px] py-2.5 rounded-xl text-sm font-semibold border transition-all ${
+                  className={`min-h-[44px] py-2 rounded-[11px] text-sm font-semibold transition-all tabular-nums ${
                     !allowed
-                      ? 'opacity-30 cursor-not-allowed bg-white/[0.02] border-white/[0.05] text-[#989AA3]'
+                      ? 'opacity-25 cursor-not-allowed text-[#989AA3]'
                       : active
-                      ? 'bg-[#FF453A] border-[#FF6961]/60 text-white cursor-pointer'
-                      : 'bg-white/[0.04] border-white/[0.08] text-[#F5F5F7] hover:border-white/20 cursor-pointer'
+                      ? 'bg-[#FF453A] text-white shadow cursor-pointer'
+                      : 'text-[#F5F5F7] hover:bg-white/[0.06] cursor-pointer'
                   }`}
                 >
                   {count}
@@ -337,22 +358,22 @@ export function SetupScreen({
           </div>
           <p className="text-xs text-[#989AA3] leading-snug">
             {maxImposters === 1
-              ? 'Add 5+ players to unlock 2 imposters, or 8+ for 3.'
+              ? 'Add 5+ players for 2 imposters, or 8+ for 3.'
               : maxImposters === 2
               ? 'Add 8+ players to unlock 3 imposters.'
               : 'Up to 3 imposters unlocked.'}
           </p>
-        </div>
+        </GlassCard>
 
-        <div className="surface-card rounded-[24px] p-4 sm:p-5 space-y-3">
+        <GlassCard className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[#F5F5F7] flex items-center gap-1.5">
-              <Timer className="w-4 h-4 text-[#5E9EFF]" />
+              <Timer className="w-4 h-4 text-[#B8AFDF] stroke-[1.75]" />
               <span>Discussion Timer</span>
             </h2>
             <span className="text-xs text-[#989AA3]">Optional</span>
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1.5 bg-[#101114]/60 p-1 rounded-[14px] border border-white/[0.07]">
             {timers.map((t) => {
               const active = config.timerDuration === t.value;
               return (
@@ -360,13 +381,14 @@ export function SetupScreen({
                   key={t.value}
                   type="button"
                   onClick={() => {
+                    triggerHaptic('light');
                     soundEngine.play('tap');
                     onChangeConfig({ ...config, timerDuration: t.value });
                   }}
-                  className={`min-h-[46px] py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  className={`min-h-[44px] py-2 rounded-[11px] text-xs font-semibold transition-all tabular-nums cursor-pointer ${
                     active
-                      ? 'bg-[#D8C08E] border-[#D8C08E] text-[#101114]'
-                      : 'bg-white/[0.04] border-white/[0.08] text-[#F5F5F7] hover:border-white/20'
+                      ? 'bg-[#DEC492] text-[#101114] shadow'
+                      : 'text-[#F5F5F7] hover:bg-white/[0.06]'
                   }`}
                 >
                   {t.label}
@@ -377,15 +399,11 @@ export function SetupScreen({
           <p className="text-xs text-[#989AA3] leading-snug">
             Keep debates lively with a countdown, or choose Off for relaxed rounds.
           </p>
-        </div>
+        </GlassCard>
       </section>
 
-      {/* 2b. Imposter Team Awareness (active when 2+ imposters) */}
-      <section
-        className={`surface-card rounded-[24px] p-4 sm:p-5 space-y-3 transition-opacity ${
-          effectiveImposters < 2 ? 'opacity-60' : ''
-        }`}
-      >
+      {/* 2b. Imposter Team Awareness */}
+      <GlassCard className={`space-y-3 transition-opacity ${effectiveImposters < 2 ? 'opacity-60' : ''}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-[#F5F5F7]">Imposter Team Awareness</h2>
@@ -394,9 +412,9 @@ export function SetupScreen({
             </p>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-full text-[11px] font-medium ${
+            className={`px-2.5 py-1 rounded-[10px] text-[11px] font-medium tabular-nums ${
               effectiveImposters >= 2
-                ? 'bg-[#D8C08E]/15 text-[#D8C08E]'
+                ? 'bg-[#DEC492]/15 text-[#DEC492]'
                 : 'bg-white/[0.06] text-[#989AA3]'
             }`}
           >
@@ -410,21 +428,22 @@ export function SetupScreen({
             type="button"
             disabled={effectiveImposters < 2}
             onClick={() => {
+              triggerHaptic('light');
               soundEngine.play('tap');
               onChangeConfig({ ...config, impostersKnowEachOther: true });
             }}
-            className={`min-h-[60px] p-3.5 rounded-2xl border text-left flex items-start gap-3 transition-all ${
+            className={`min-h-[60px] p-3.5 rounded-[16px] border text-left flex items-start gap-3 transition-all ${
               effectiveImposters < 2
                 ? 'cursor-not-allowed bg-white/[0.02] border-white/[0.06]'
                 : config.impostersKnowEachOther
-                ? 'surface-card-gold border-[#D8C08E]/60 cursor-pointer'
+                ? 'gupt-glass-champagne border-[#DEC492]/60 cursor-pointer'
                 : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 cursor-pointer'
             }`}
           >
             <div
-              className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center ${
+              className={`w-9 h-9 rounded-[11px] shrink-0 flex items-center justify-center ${
                 config.impostersKnowEachOther && effectiveImposters >= 2
-                  ? 'bg-[#D8C08E]/20 text-[#D8C08E]'
+                  ? 'bg-[#DEC492]/20 text-[#DEC492]'
                   : 'bg-white/[0.05] text-[#989AA3]'
               }`}
             >
@@ -434,7 +453,7 @@ export function SetupScreen({
               <div className="text-sm font-semibold text-[#F5F5F7]">
                 Imposters Know Each Other
               </div>
-              <div className="text-[11px] text-[#989AA3] mt-0.5 leading-snug">
+              <div className="text-xs text-[#989AA3] mt-0.5 leading-snug">
                 Imposters privately see fellow imposters&apos; names.
               </div>
             </div>
@@ -445,21 +464,22 @@ export function SetupScreen({
             type="button"
             disabled={effectiveImposters < 2}
             onClick={() => {
+              triggerHaptic('light');
               soundEngine.play('tap');
               onChangeConfig({ ...config, impostersKnowEachOther: false });
             }}
-            className={`min-h-[60px] p-3.5 rounded-2xl border text-left flex items-start gap-3 transition-all ${
+            className={`min-h-[60px] p-3.5 rounded-[16px] border text-left flex items-start gap-3 transition-all ${
               effectiveImposters < 2
                 ? 'cursor-not-allowed bg-white/[0.02] border-white/[0.06]'
                 : !config.impostersKnowEachOther
-                ? 'surface-card-gold border-[#D8C08E]/60 cursor-pointer'
+                ? 'gupt-glass-champagne border-[#DEC492]/60 cursor-pointer'
                 : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 cursor-pointer'
             }`}
           >
             <div
-              className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center ${
+              className={`w-9 h-9 rounded-[11px] shrink-0 flex items-center justify-center ${
                 !config.impostersKnowEachOther && effectiveImposters >= 2
-                  ? 'bg-[#D8C08E]/20 text-[#D8C08E]'
+                  ? 'bg-[#DEC492]/20 text-[#DEC492]'
                   : 'bg-white/[0.05] text-[#989AA3]'
               }`}
             >
@@ -469,7 +489,7 @@ export function SetupScreen({
               <div className="text-sm font-semibold text-[#F5F5F7]">
                 Imposters Do Not Know Each Other
               </div>
-              <div className="text-[11px] text-[#989AA3] mt-0.5 leading-snug">
+              <div className="text-xs text-[#989AA3] mt-0.5 leading-snug">
                 Each imposter sees only their role and the category.
               </div>
             </div>
@@ -477,17 +497,17 @@ export function SetupScreen({
         </div>
 
         {effectiveImposters < 2 && (
-          <p className="text-[11px] text-[#989AA3]">
+          <p className="text-xs text-[#989AA3]">
             Automatically disabled with 1 imposter. Select 2 or more imposters above to configure.
           </p>
         )}
-      </section>
+      </GlassCard>
 
       {/* 3. Difficulty */}
-      <section className="surface-card rounded-[24px] p-4 sm:p-5 space-y-3">
+      <GlassCard className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-[#F5F5F7] flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#D8C08E]" />
+            <Sparkles className="w-4 h-4 text-[#DEC492] stroke-[1.75]" />
             <span>Word Difficulty</span>
           </h2>
           <span className="text-xs text-[#989AA3]">Filters secret words</span>
@@ -502,18 +522,19 @@ export function SetupScreen({
                 id={`setup-diff-${d.value}-btn`}
                 type="button"
                 onClick={() => {
+                  triggerHaptic('light');
                   soundEngine.play('tap');
                   onChangeConfig({ ...config, difficulty: d.value });
                 }}
-                className={`min-h-[58px] p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`min-h-[58px] p-3 rounded-[16px] border text-left transition-all cursor-pointer ${
                   active
-                    ? 'surface-card-gold border-[#D8C08E]/60'
+                    ? 'gupt-glass-champagne border-[#DEC492]/60'
                     : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20'
                 }`}
               >
                 <div
                   className={`text-sm font-semibold ${
-                    active ? 'text-[#D8C08E]' : 'text-[#F5F5F7]'
+                    active ? 'text-[#DEC492]' : 'text-[#F5F5F7]'
                   }`}
                 >
                   {d.label}
@@ -523,15 +544,15 @@ export function SetupScreen({
             );
           })}
         </div>
-      </section>
+      </GlassCard>
 
-      {/* 4. Categories (Quick Game inline; Continuous Play uses dedicated screen) */}
+      {/* 4. Categories (Quick Game inline) */}
       {!isContinuous && (
-        <section className="surface-card rounded-[24px] p-4 sm:p-5 space-y-4">
+        <GlassCard className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-[#F5F5F7]">Indian Categories</h2>
-              <p className="text-xs text-[#989AA3]">
+              <p className="text-xs text-[#989AA3] tabular-nums">
                 {config.randomCategoryMode
                   ? `Random Mode — draws from all ${playableCategories.length} categories`
                   : `${selectedPlayableCount} of ${playableCategories.length} selected`}
@@ -543,63 +564,68 @@ export function SetupScreen({
                 id="setup-random-mode-btn"
                 type="button"
                 onClick={() => {
+                  triggerHaptic('light');
                   soundEngine.play('tap');
                   onChangeConfig({
                     ...config,
                     randomCategoryMode: !config.randomCategoryMode,
                   });
                 }}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-[11px] text-xs font-semibold inline-flex items-center gap-1.5 border transition-all cursor-pointer ${
                   config.randomCategoryMode
-                    ? 'bg-[#D8C08E] text-[#101114] border-[#D8C08E]'
+                    ? 'bg-[#DEC492] text-[#101114] border-[#DEC492]'
                     : 'bg-white/[0.05] text-[#F5F5F7] border-white/[0.09] hover:border-white/20'
                 }`}
               >
-                <Shuffle className="w-3.5 h-3.5" />
+                <Shuffle className="w-3.5 h-3.5 stroke-[1.75]" />
                 <span>Random</span>
               </button>
 
-              <button
+              <Button
                 id="setup-select-all-btn"
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={handleSelectAll}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl btn-apple-secondary text-xs font-medium cursor-pointer"
               >
                 All
-              </button>
-              <button
+              </Button>
+              <Button
                 id="setup-deselect-all-btn"
                 type="button"
+                variant="secondary"
+                size="sm"
+                className="text-[#989AA3]"
                 onClick={handleDeselectAll}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl btn-apple-secondary text-xs font-medium text-[#989AA3] cursor-pointer"
               >
                 None
-              </button>
+              </Button>
             </div>
           </div>
 
           <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#989AA3] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
+            <div className="flex-1">
+              <InputField
                 type="text"
+                leadingIcon={<Search className="w-4 h-4 stroke-[1.75]" />}
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 placeholder="Filter categories..."
-                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-black/25 border border-white/[0.08] focus:border-[#5E9EFF] focus:outline-none text-xs sm:text-sm text-[#F5F5F7] placeholder:text-[#989AA3]/55"
               />
             </div>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="md"
+              className="text-[#DEC492]"
               onClick={() => {
                 soundEngine.play('tap');
                 onOpenCustomWords();
               }}
-              className="min-h-[42px] px-3.5 py-2 rounded-xl btn-apple-secondary text-xs font-semibold text-[#D8C08E] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
-              <FolderPlus className="w-4 h-4" />
+              <FolderPlus className="w-4 h-4 stroke-[1.75]" />
               <span className="hidden sm:inline">Custom</span>
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -611,89 +637,53 @@ export function SetupScreen({
                 (config.randomCategoryMode || config.selectedCategoryIds.includes(category.id));
 
               return (
-                <button
+                <CategoryCard
                   key={category.id}
-                  type="button"
+                  name={category.name}
+                  icon={category.icon}
+                  subtitle={isEmpty ? 'No words yet' : `${wordCount} words`}
+                  isCustom={category.isCustom}
+                  selected={isSelected}
                   disabled={isEmpty}
                   onClick={() => handleToggleCategory(category.id)}
-                  className={`min-h-[60px] p-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all ${
-                    isEmpty
-                      ? 'opacity-40 cursor-not-allowed bg-white/[0.01] border-white/[0.05]'
-                      : isSelected
-                      ? 'surface-card-gold border-[#D8C08E]/55 cursor-pointer'
-                      : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20 cursor-pointer'
-                  }`}
-                >
-                  <div
-                    className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center ${
-                      isSelected
-                        ? 'bg-[#D8C08E]/18 text-[#D8C08E]'
-                        : 'bg-white/[0.05] text-[#989AA3]'
-                    }`}
-                  >
-                    <CategoryIcon name={category.icon} className="w-4 h-4 stroke-[1.75]" />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#F5F5F7] truncate">
-                        {category.name}
-                      </span>
-                      <span
-                        className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center border ${
-                          isSelected
-                            ? 'bg-[#D8C08E] border-[#D8C08E] text-[#101114]'
-                            : 'border-white/20 bg-transparent'
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3 h-3 stroke-[2.75]" />}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#989AA3]">
-                      <span>{isEmpty ? 'No words yet' : `${wordCount} words`}</span>
-                      {category.isCustom && (
-                        <span className="px-1.5 py-0.2 rounded bg-[#D8C08E]/15 text-[#D8C08E] text-[10px] font-medium">
-                          Custom
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </button>
+                />
               );
             })}
           </div>
 
           {selectedPlayableCount === 0 && (
-            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FF453A]/10 border border-[#FF453A]/25 text-xs text-[#FF6961]">
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-[12px] bg-[#FF453A]/10 border border-[#FF453A]/25 text-xs text-[#FF6961]">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>Select at least one category (or enable Random mode) to start.</span>
             </div>
           )}
-        </section>
+        </GlassCard>
       )}
 
       {/* Floating Bottom Action Bar */}
       <div className="fixed bottom-0 inset-x-0 lg:pl-64 z-20 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#101114] via-[#101114]/95 to-transparent">
         <div className="max-w-3xl mx-auto">
-          <button
+          <Button
             id="setup-start-round-btn"
             type="button"
+            variant="primary"
+            fullWidth
+            haptic="medium"
             disabled={!canStart}
             onClick={() => {
               soundEngine.play('tap');
               onStartGame();
             }}
-            className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl btn-gold-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Play className="w-4 h-4 fill-current" />
-            <span>
+            <span className="tabular-nums">
               {isContinuous
                 ? `Next: Select Voting Mode (${playerCount} Players)`
                 : `Start Round (${playerCount} Players · ${effectiveImposters} ${
                     effectiveImposters === 1 ? 'Imposter' : 'Imposters'
                   })`}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Eye, Hand, HelpCircle, RotateCcw, Timer, Volume2, VolumeX } from 'lucide-react';
 import type { GameSettings, RevealMode, TimerDuration } from '../types/game';
 import { soundEngine } from '../utils/sound';
+import { Button } from './ui/Button';
+import { ConfirmDialog } from './ui/ConfirmDialog';
+import { GlassCard } from './ui/GlassCard';
 
 interface SettingsViewProps {
   settings: GameSettings;
@@ -26,7 +29,7 @@ export function SettingsView({
   return (
     <div className="flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-28 md:pb-10 max-w-3xl mx-auto w-full space-y-5">
       <div>
-        <span className="text-xs font-medium text-[#D8C08E]">Preferences</span>
+        <span className="text-xs font-medium text-[#DEC492]">Preferences</span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7] mt-0.5">Settings</h1>
         <p className="text-xs sm:text-sm text-[#989AA3] mt-1">
           Stored offline on this device. Active secret roles are never saved to storage.
@@ -34,11 +37,10 @@ export function SettingsView({
       </div>
 
       {/* Audio & Gameplay Grouped Card */}
-      <section className="surface-card rounded-[24px] divide-y divide-white/[0.07] overflow-hidden">
-        {/* Sound toggle */}
+      <GlassCard padding="none" className="divide-y divide-white/[0.07] overflow-hidden">
         <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#D8C08E]/12 text-[#D8C08E] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-[12px] bg-[#DEC492]/12 text-[#DEC492] flex items-center justify-center">
               {settings.soundEnabled ? (
                 <Volume2 className="w-5 h-5 stroke-[1.75]" />
               ) : (
@@ -77,10 +79,9 @@ export function SettingsView({
           </button>
         </div>
 
-        {/* Imposter Final Guess */}
         <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#5E9EFF]/12 text-[#5E9EFF] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-[12px] bg-[#B8AFDF]/12 text-[#B8AFDF] flex items-center justify-center">
               <HelpCircle className="w-5 h-5 stroke-[1.75]" />
             </div>
             <div>
@@ -113,12 +114,12 @@ export function SettingsView({
             />
           </button>
         </div>
-      </section>
+      </GlassCard>
 
       {/* Secret Reveal Mode */}
-      <section className="surface-card rounded-[24px] p-4 sm:p-5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#989AA3]">
-          <Eye className="w-3.5 h-3.5 text-[#D8C08E]" />
+      <GlassCard className="space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#989AA3]">
+          <Eye className="w-4 h-4 text-[#DEC492] stroke-[1.75]" />
           <span>Secret Card Reveal Mode</span>
         </div>
 
@@ -149,14 +150,18 @@ export function SettingsView({
                   soundEngine.play('tap');
                   onUpdateSettings({ ...settings, revealMode: opt.value });
                 }}
-                className={`min-h-[56px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`min-h-[58px] p-3.5 rounded-[16px] border text-left transition-all cursor-pointer ${
                   active
-                    ? 'surface-card-gold border-[#D8C08E]/60'
+                    ? 'gupt-glass-champagne border-[#DEC492]/60'
                     : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20'
                 }`}
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F7]">
-                  <Icon className={`w-4 h-4 ${active ? 'text-[#D8C08E]' : 'text-[#989AA3]'}`} />
+                  <Icon
+                    className={`w-4 h-4 stroke-[1.75] ${
+                      active ? 'text-[#DEC492]' : 'text-[#989AA3]'
+                    }`}
+                  />
                   <span>{opt.label}</span>
                 </div>
                 <p className="text-xs text-[#989AA3] mt-0.5">{opt.desc}</p>
@@ -164,12 +169,12 @@ export function SettingsView({
             );
           })}
         </div>
-      </section>
+      </GlassCard>
 
       {/* Default Discussion Timer */}
-      <section className="surface-card rounded-[24px] p-4 sm:p-5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#989AA3]">
-          <Timer className="w-3.5 h-3.5 text-[#5E9EFF]" />
+      <GlassCard className="space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#989AA3]">
+          <Timer className="w-4 h-4 text-[#B8AFDF] stroke-[1.75]" />
           <span>Default Discussion Timer</span>
         </div>
 
@@ -184,9 +189,9 @@ export function SettingsView({
                   soundEngine.play('tap');
                   onUpdateSettings({ ...settings, defaultTimer: opt.value });
                 }}
-                className={`min-h-[44px] py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                className={`min-h-[44px] py-2 rounded-[12px] text-xs font-semibold border transition-all cursor-pointer tabular-nums ${
                   active
-                    ? 'bg-[#D8C08E] text-[#101114] border-[#D8C08E]'
+                    ? 'bg-[#DEC492] text-[#101114] border-[#DEC492]'
                     : 'bg-white/[0.04] text-[#F5F5F7] border-white/[0.08] hover:border-white/20'
                 }`}
               >
@@ -195,53 +200,40 @@ export function SettingsView({
             );
           })}
         </div>
-      </section>
+      </GlassCard>
 
       {/* Reset Local Data */}
-      <section className="surface-card rounded-[24px] p-4 sm:p-5">
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.play('tap');
-              setConfirmReset(true);
-            }}
-            className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[#FF453A]/10 hover:bg-[#FF453A]/18 border border-[#FF453A]/25 text-xs font-semibold text-[#FF6961] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Reset Saved Players &amp; Custom Words</span>
-          </button>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-xs text-[#F5F5F7] text-center">
-              Clear all saved player names, custom categories, and preferences?
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.play('tap');
-                  setConfirmReset(false);
-                }}
-                className="min-h-[44px] py-2.5 rounded-xl btn-apple-secondary text-xs font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.play('hide');
-                  setConfirmReset(false);
-                  onResetAllData();
-                }}
-                className="min-h-[44px] py-2.5 rounded-xl bg-[#FF453A] text-xs font-semibold text-white cursor-pointer"
-              >
-                Yes, Reset Everything
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
+      <GlassCard>
+        <Button
+          type="button"
+          variant="secondary"
+          size="md"
+          fullWidth
+          className="text-[#FF6961] border-[#FF453A]/25 hover:bg-[#FF453A]/10"
+          onClick={() => {
+            soundEngine.play('tap');
+            setConfirmReset(true);
+          }}
+        >
+          <RotateCcw className="w-4 h-4 stroke-[1.75]" />
+          <span>Reset Saved Players &amp; Custom Words</span>
+        </Button>
+      </GlassCard>
+
+      <ConfirmDialog
+        open={confirmReset}
+        onClose={() => setConfirmReset(false)}
+        onConfirm={() => {
+          soundEngine.play('hide');
+          setConfirmReset(false);
+          onResetAllData();
+        }}
+        icon={<RotateCcw className="w-6 h-6 text-[#FF6961] stroke-[1.75]" />}
+        title="Reset Saved Data?"
+        description="This will clear all saved player names, custom categories, and local preferences."
+        confirmLabel="Yes, Reset All"
+        confirmVariant="danger"
+      />
     </div>
   );
 }

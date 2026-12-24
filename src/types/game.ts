@@ -107,12 +107,20 @@ export interface ActiveRound {
   pointsAwarded?: boolean;
 }
 
+export interface RoundHistoryItem {
+  roundNumber: number;
+  categoryName: string;
+  winner: 'citizens' | 'imposters';
+  events: ScoreEvent[];
+}
+
 export interface ContinuousTournamentState {
   votingMode: VotingMode;
   scores: Record<string, number>;
   previousRanks: Record<string, number>;
   scoredRounds: number[];
   latestRoundScores: ScoreEvent[];
+  roundHistory: RoundHistoryItem[];
   roundsCompleted: number;
 }
 

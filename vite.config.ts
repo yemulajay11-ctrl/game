@@ -11,12 +11,12 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'sounds/*.wav'],
       manifest: {
-        name: 'KAUN HAI IMPOSTER? — Indian Party Game',
-        short_name: 'Kaun Hai Imposter',
+        name: 'GUPT. — Indian Imposter Party Game',
+        short_name: 'GUPT.',
         description:
-          'Everyone knows something. Someone knows nothing. Pass-and-play Indian social deduction party game.',
-        theme_color: '#09090B',
-        background_color: '#09090B',
+          'The Art of Not Getting Caught. Offline pass-and-play Indian social deduction party game.',
+        theme_color: '#101114',
+        background_color: '#101114',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

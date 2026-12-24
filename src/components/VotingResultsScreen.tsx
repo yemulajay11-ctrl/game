@@ -4,6 +4,9 @@ import { ArrowRight, CheckCircle2, EyeOff, Scale, ShieldAlert, Users } from 'luc
 import type { ActiveRound } from '../types/game';
 import { tallyIndividualVotes } from '../utils/gameLogic';
 import { soundEngine } from '../utils/sound';
+import { Button } from './ui/Button';
+import { GlassCard } from './ui/GlassCard';
+import { PlayerAvatar } from './ui/PlayerAvatar';
 
 interface VotingResultsScreenProps {
   round: ActiveRound;
@@ -46,8 +49,8 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
   return (
     <div className="flex-1 flex flex-col justify-between px-4 sm:px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-3xl mx-auto w-full space-y-5">
       <div className="text-center space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] text-[#D8C08E] text-xs font-medium">
-          <Users className="w-3.5 h-3.5" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[10px] bg-white/[0.06] text-[#B8AFDF] text-xs font-medium">
+          <Users className="w-3.5 h-3.5 stroke-[1.75]" />
           Round {round.roundNumber} · Vote Tally
         </span>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">All Votes Revealed</h1>
@@ -56,8 +59,7 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
         </p>
       </div>
 
-      {/* Vote Breakdown Bars */}
-      <div className="surface-card rounded-[24px] p-4 sm:p-5 space-y-3">
+      <GlassCard className="space-y-3">
         {sortedCandidates.map((candidate) => {
           const voteCount = tally.counts[candidate.playerId] ?? 0;
           const pct = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
@@ -68,27 +70,32 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
           return (
             <div
               key={candidate.playerId}
-              className={`p-3.5 rounded-2xl border space-y-2 ${
+              className={`p-3.5 rounded-[18px] border space-y-2 ${
                 isFinalAccused
-                  ? 'surface-card-imposter border-[#FF6961]/60'
+                  ? 'gupt-glass-danger border-[#FF6961]/60'
                   : isTop
-                  ? 'surface-card-gold border-[#D8C08E]/45'
-                  : 'bg-black/25 border-white/[0.07]'
+                  ? 'gupt-glass-champagne border-[#DEC492]/45'
+                  : 'bg-[#101114]/55 border-white/[0.07]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
+                  <PlayerAvatar
+                    name={candidate.playerName}
+                    size="sm"
+                    tone={isFinalAccused ? 'danger' : isTop ? 'champagne' : 'default'}
+                  />
                   <span className="text-sm sm:text-base font-semibold text-[#F5F5F7] truncate">
                     {candidate.playerName}
                   </span>
                   {isTop && tally.isTie && needsTieResolution && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#D8C08E]/20 text-[#D8C08E] text-[10px] font-semibold uppercase">
+                    <span className="px-2 py-0.5 rounded-[7px] bg-[#DEC492]/20 text-[#DEC492] text-[10px] font-semibold">
                       Tied
                     </span>
                   )}
                   {!needsTieResolution && isFinalAccused && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                      className={`px-2 py-0.5 rounded-[7px] text-[10px] font-semibold ${
                         candidate.isImposter
                           ? 'bg-[#FF453A] text-white'
                           : 'bg-white/15 text-[#F5F5F7]'
@@ -99,7 +106,7 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
                   )}
                 </div>
 
-                <span className="text-sm font-semibold text-[#D8C08E] shrink-0 tabular-nums">
+                <span className="text-sm font-semibold text-[#DEC492] shrink-0 tabular-nums">
                   {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
                 </span>
               </div>
@@ -108,9 +115,9 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${pct}%` }}
-                  transition={{ duration: 0.4, ease: 'easeOut' }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
                   className={`h-full rounded-full ${
-                    isFinalAccused ? 'bg-[#FF453A]' : isTop ? 'bg-[#D8C08E]' : 'bg-[#5E9EFF]/70'
+                    isFinalAccused ? 'bg-[#FF453A]' : isTop ? 'bg-[#DEC492]' : 'bg-[#B8AFDF]/75'
                   }`}
                 />
               </div>
@@ -121,17 +128,16 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
             </div>
           );
         })}
-      </div>
+      </GlassCard>
 
-      {/* Tie Resolution OR Verdict Card */}
       {needsTieResolution ? (
-        <div className="surface-card-gold rounded-[24px] p-5 space-y-4">
+        <GlassCard variant="champagne" className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#D8C08E]/15 text-[#D8C08E] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-[12px] bg-[#DEC492]/15 text-[#DEC492] flex items-center justify-center shrink-0">
               <Scale className="w-5 h-5 stroke-[1.75]" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[#F5F5F7]">
+              <h2 className="text-base font-semibold text-[#F5F5F7] tabular-nums">
                 Tie Detected ({tally.maxVotes} votes each)
               </h2>
               <p className="text-xs text-[#989AA3] mt-0.5">
@@ -153,13 +159,16 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
                     soundEngine.play('tap');
                     setTiePickId(tc.playerId);
                   }}
-                  className={`min-h-[48px] p-3 rounded-xl border text-left text-sm font-semibold flex items-center justify-between cursor-pointer ${
+                  className={`min-h-[50px] p-3 rounded-[14px] border text-left text-sm font-semibold flex items-center justify-between cursor-pointer transition-colors ${
                     selected
                       ? 'bg-[#FF453A]/20 border-[#FF6961] text-white'
-                      : 'bg-black/25 border-white/10 text-[#F5F5F7] hover:border-white/25'
+                      : 'bg-[#101114]/60 border-white/10 text-[#F5F5F7] hover:border-white/25'
                   }`}
                 >
-                  <span>{tc.playerName}</span>
+                  <span className="flex items-center gap-2.5">
+                    <PlayerAvatar name={tc.playerName} size="sm" tone={selected ? 'danger' : 'default'} />
+                    <span>{tc.playerName}</span>
+                  </span>
                   {selected && <CheckCircle2 className="w-4 h-4 text-[#FF6961]" />}
                 </button>
               );
@@ -167,49 +176,49 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5">
-            <button
+            <Button
               id="tie-break-confirm-btn"
               type="button"
+              variant="primary"
               disabled={!tiePickId}
+              className="flex-1"
               onClick={() => {
                 if (!tiePickId) return;
                 soundEngine.play('tap');
                 setResolvedTieSelection([tiePickId]);
               }}
-              className="flex-1 min-h-[48px] py-3 px-5 rounded-2xl btn-gold-primary text-xs sm:text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               Accuse Selected Suspect
-            </button>
+            </Button>
 
-            <button
+            <Button
               id="tie-no-majority-btn"
               type="button"
+              variant="secondary"
               onClick={() => {
                 soundEngine.play('tap');
                 setNoMajorityChosen(true);
               }}
-              className="min-h-[48px] py-3 px-4 rounded-2xl btn-apple-secondary text-xs font-semibold cursor-pointer"
             >
               No Majority (Escape)
-            </button>
+            </Button>
           </div>
-        </div>
+        </GlassCard>
       ) : (
         <div className="space-y-3">
-          <div
-            className={`rounded-[24px] p-5 text-center space-y-1.5 ${
-              caughtAnyImposter ? 'surface-card-gold' : 'surface-card-imposter'
-            }`}
+          <GlassCard
+            variant={caughtAnyImposter ? 'champagne' : 'danger'}
+            className="text-center space-y-1.5"
           >
             <div className="flex items-center justify-center gap-2 text-sm font-semibold">
               {caughtAnyImposter ? (
                 <>
-                  <ShieldAlert className="w-4 h-4 text-[#D8C08E]" />
-                  <span className="text-[#D8C08E]">Imposter Accused</span>
+                  <ShieldAlert className="w-4 h-4 text-[#DEC492] stroke-[1.75]" />
+                  <span className="text-[#DEC492]">Imposter Accused</span>
                 </>
               ) : (
                 <>
-                  <EyeOff className="w-4 h-4 text-[#FF6961]" />
+                  <EyeOff className="w-4 h-4 text-[#FF6961] stroke-[1.75]" />
                   <span className="text-[#FF6961]">
                     {noMajorityChosen ? 'No Majority Reached' : 'Wrong Accusation'}
                   </span>
@@ -226,11 +235,14 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
                 ? 'The tie left the group divided — the Imposter slipped away.'
                 : `${accusedPlayers.map((p) => p.playerName).join(', ')} was innocent.`}
             </p>
-          </div>
+          </GlassCard>
 
-          <button
+          <Button
             id="voting-results-continue-btn"
             type="button"
+            variant="primary"
+            fullWidth
+            haptic="medium"
             onClick={() => {
               soundEngine.play('tap');
               onConfirmAccused(
@@ -239,13 +251,12 @@ export function VotingResultsScreen({ round, onConfirmAccused }: VotingResultsSc
                 resolvedTieSelection !== null || noMajorityChosen
               );
             }}
-            className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl btn-gold-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>
               {caughtAnyImposter ? 'Continue to Final Verdict' : 'Reveal Secret Word & Scores'}
             </span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            <ArrowRight className="w-4 h-4 stroke-[2]" />
+          </Button>
         </div>
       )}
     </div>

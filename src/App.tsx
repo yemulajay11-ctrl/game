@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
 import { BUILTIN_CATEGORIES } from './data/words';
@@ -32,6 +32,9 @@ import {
   saveSettings,
 } from './utils/storage';
 import { AppNavigation, type NavTab } from './components/AppNavigation';
+import { Button } from './components/ui/Button';
+import { ConfirmDialog } from './components/ui/ConfirmDialog';
+import { Toast, type ToastMessage } from './components/ui/Toast';
 import { SettingsModal } from './components/SettingsModal';
 import { SettingsView } from './components/SettingsView';
 import { HomeScreen } from './components/HomeScreen';
@@ -57,6 +60,7 @@ function createInitialTournament(votingMode: VotingMode = 'group'): ContinuousTo
     previousRanks: {},
     scoredRounds: [],
     latestRoundScores: [],
+    roundHistory: [],
     roundsCompleted: 0,
   };
 }
@@ -81,6 +85,8 @@ export function App() {
   const [resumePhase, setResumePhase] = useState<GamePhase | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [abortConfirmOpen, setAbortConfirmOpen] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   // Sensitive round roles & secret words stay strictly in React memory (never persisted)
   const [activeRound, setActiveRound] = useState<ActiveRound | null>(null);
@@ -103,6 +109,20 @@ export function App() {
     soundEngine.setMuted(!settings.soundEnabled);
     soundEngine.preloadAll();
   }, [settings.soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = useCallback((text: string, tone: 'neutral' | 'success' = 'success') => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast({ id: Date.now(), text, tone });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 2200);
+  }, []);
 
   const totalWords = useMemo(
     () => allCategories.reduce((sum, cat) => sum + cat.words.length, 0),
@@ -139,6 +159,9 @@ export function App() {
     soundEngine.setMuted(!nextEnabled);
     if (nextEnabled) {
       soundEngine.play('tap');
+      showToast('Sound effects enabled', 'neutral');
+    } else {
+      showToast('Sound effects muted', 'neutral');
     }
   };
 
@@ -231,7 +254,6 @@ export function App() {
       setPhase('settings');
       return;
     }
-    // 'play' tab
     if (activeRound && resumePhase) {
       setPhase(resumePhase);
     } else {
@@ -239,7 +261,6 @@ export function App() {
     }
   };
 
-  // Group voting submission (Quick Game & Continuous Play Option A)
   const handleSubmitGroupVotes = (votedPlayerIds: string[]) => {
     setActiveRound((prev) => {
       if (!prev) return null;
@@ -256,13 +277,11 @@ export function App() {
     navigatePhase('results');
   };
 
-  // Individual voting submission (Continuous Play Option B)
   const handleCompleteIndividualVoting = (votes: Record<string, string>) => {
     setActiveRound((prev) => (prev ? { ...prev, individualVotes: votes } : null));
     navigatePhase('voting-results');
   };
 
-  // Confirm accused player(s) after Individual Voting tally / tie resolution
   const handleConfirmIndividualAccused = (
     accusedPlayerIds: string[],
     tiedIds?: string[],
@@ -311,7 +330,6 @@ export function App() {
             imposterWins: stats.imposterWins + (winner === 'imposters' ? 1 : 0),
           }));
 
-          // Continuous Play scoring — guarded by scoredRounds so it never awards duplicate points
           if (gameMode === 'continuous') {
             setTournament((t) => {
               if (t.scoredRounds.includes(prev.roundNumber)) {
@@ -330,6 +348,15 @@ export function App() {
                 scores: nextScores,
                 scoredRounds: [...t.scoredRounds, prev.roundNumber],
                 latestRoundScores: roundEvents,
+                roundHistory: [
+                  ...t.roundHistory,
+                  {
+                    roundNumber: prev.roundNumber,
+                    categoryName: prev.category.name,
+                    winner,
+                    events: roundEvents,
+                  },
+                ],
                 roundsCompleted: Math.max(t.roundsCompleted, prev.roundNumber),
               };
             });
@@ -392,6 +419,7 @@ export function App() {
       previousRanks: {},
       scoredRounds: [],
       latestRoundScores: [],
+      roundHistory: [],
       roundsCompleted: 0,
     });
     setPhase('voting-mode');
@@ -421,6 +449,7 @@ export function App() {
     setLastWordId(null);
     setLastCategoryName(null);
     setLastWinner(null);
+    showToast('Session cleared', 'neutral');
   };
 
   const handleResetAllData = () => {
@@ -433,14 +462,21 @@ export function App() {
     setResumePhase(null);
     setTournament(createInitialTournament('group'));
     setGameMode('quick');
-    handleResetSession();
+    setSessionStats({ roundsPlayed: 0, citizenWins: 0, imposterWins: 0 });
+    setRecentWordIds([]);
+    setLastWordId(null);
+    setLastCategoryName(null);
+    setLastWinner(null);
     setSettingsOpen(false);
     setPhase('home');
+    showToast('All saved data reset', 'neutral');
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh flex flex-col bg-apple-ambient text-[#F5F5F7] lg:pl-64 min-w-0">
+      <div className="min-h-dvh flex flex-col bg-gupt-canvas text-[#F5F5F7] lg:pl-64 min-w-0">
+        <Toast toast={toast} />
+
         <AppNavigation
           phase={phase}
           gameMode={gameMode}
@@ -484,6 +520,7 @@ export function App() {
                   onOpenSettings={() => setPhase('settings')}
                   totalCategories={allCategories.length}
                   totalWords={totalWords}
+                  playerCount={config.players.length}
                   sessionStats={sessionStats}
                   onResetSession={handleResetSession}
                   leaderboardEntries={leaderboardEntries}
@@ -506,6 +543,7 @@ export function App() {
                 <LeaderboardView
                   entries={leaderboardEntries}
                   roundsCompleted={tournament.roundsCompleted}
+                  roundHistory={tournament.roundHistory}
                   sessionStats={sessionStats}
                   hasActiveRound={Boolean(activeRound && resumePhase)}
                   onStartContinuous={handleStartContinuousTournamentSetup}
@@ -565,6 +603,7 @@ export function App() {
                   customCategories={customCategories}
                   onSaveCustomCategories={handleSaveCustomCategories}
                   onGoToSetup={() => setPhase('setup')}
+                  onNotify={(msg) => showToast(msg)}
                 />
               </motion.div>
             )}
@@ -599,6 +638,7 @@ export function App() {
                     }
                   }}
                   onOpenCustomWords={() => setPhase('custom-words')}
+                  onNotify={(msg) => showToast(msg)}
                 />
               </motion.div>
             )}
@@ -758,6 +798,7 @@ export function App() {
                   categoryName={activeRound.category.name}
                   onCompleteVoting={handleCompleteIndividualVoting}
                   onBackToDiscussion={() => navigatePhase('discussion')}
+                  onNotify={(msg) => showToast(msg, 'neutral')}
                 />
               </motion.div>
             )}
@@ -792,6 +833,7 @@ export function App() {
                   allowImposterGuess={settings.allowImposterGuess}
                   gameMode={gameMode}
                   leaderboardEntries={leaderboardEntries}
+                  roundHistory={tournament.roundHistory}
                   onResolveRound={handleResolveRound}
                   onPlayAgain={() =>
                     gameMode === 'continuous'
@@ -832,6 +874,7 @@ export function App() {
                 <TournamentEndScreen
                   entries={leaderboardEntries}
                   roundsCompleted={tournament.roundsCompleted}
+                  roundHistory={tournament.roundHistory}
                   onStartNewTournament={handleStartNewTournamentKeepingPlayers}
                   onGoHome={() => {
                     setActiveRound(null);
@@ -844,7 +887,6 @@ export function App() {
           </AnimatePresence>
         </main>
 
-        {/* Settings Sheet Modal (for quick in-round adjustments) */}
         <SettingsModal
           open={settingsOpen}
           settings={settings}
@@ -853,78 +895,41 @@ export function App() {
           onResetAllData={handleResetAllData}
         />
 
-        {/* Active Round Exit Confirmation Modal */}
-        <AnimatePresence>
-          {abortConfirmOpen && (
-            <motion.div
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setAbortConfirmOpen(false)}
-            >
-              <motion.div
-                className="w-full max-w-sm rounded-[28px] apple-glass-nav p-6 text-center space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
-                initial={{ scale: 0.96, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.96, opacity: 0 }}
-                onClick={(e) => e.stopPropagation()}
+        <ConfirmDialog
+          open={abortConfirmOpen}
+          onClose={() => setAbortConfirmOpen(false)}
+          onConfirm={confirmAbortRound}
+          icon={<AlertTriangle className="w-6 h-6 text-[#FF6961] stroke-[1.75]" />}
+          title={gameMode === 'continuous' ? 'Exit Continuous Play?' : 'End Current Round?'}
+          description={
+            gameMode === 'continuous' && tournament.roundsCompleted > 0
+              ? 'You can end the tournament to crown a winner from completed rounds, or exit to Home.'
+              : 'Leaving now will discard the current secret word and roles without revealing them.'
+          }
+          cancelLabel="Stay in Round"
+          confirmLabel={gameMode === 'continuous' ? 'Exit to Home' : 'End & Setup'}
+          confirmVariant="danger"
+          confirmButtonId="confirm-abort-round-btn"
+          extraAction={
+            gameMode === 'continuous' && tournament.roundsCompleted > 0 ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                fullWidth
+                onClick={() => {
+                  soundEngine.play('victory');
+                  setAbortConfirmOpen(false);
+                  setActiveRound(null);
+                  setResumePhase(null);
+                  setPhase('tournament-end');
+                }}
               >
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FF453A]/15 text-[#FF6961] flex items-center justify-center">
-                  <AlertTriangle className="w-6 h-6 stroke-[1.75]" />
-                </div>
-                <div className="space-y-1">
-                  <h2 className="text-lg font-bold text-[#F5F5F7]">
-                    {gameMode === 'continuous' ? 'Exit Continuous Play?' : 'End Current Round?'}
-                  </h2>
-                  <p className="text-xs text-[#989AA3] leading-relaxed">
-                    {gameMode === 'continuous' && tournament.roundsCompleted > 0
-                      ? 'You can end the tournament to crown a winner from completed rounds, or exit to Home.'
-                      : 'Leaving now will discard the current secret word and roles without revealing them.'}
-                  </p>
-                </div>
-                <div className="space-y-2 pt-1">
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.play('tap');
-                        setAbortConfirmOpen(false);
-                      }}
-                      className="min-h-[44px] py-2.5 rounded-xl btn-apple-secondary text-xs font-semibold cursor-pointer"
-                    >
-                      Stay in Round
-                    </button>
-                    <button
-                      id="confirm-abort-round-btn"
-                      type="button"
-                      onClick={confirmAbortRound}
-                      className="min-h-[44px] py-2.5 rounded-xl bg-[#FF453A] hover:bg-[#FF5B52] text-xs font-semibold text-white cursor-pointer"
-                    >
-                      {gameMode === 'continuous' ? 'Exit to Home' : 'End & Setup'}
-                    </button>
-                  </div>
-
-                  {gameMode === 'continuous' && tournament.roundsCompleted > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.play('victory');
-                        setAbortConfirmOpen(false);
-                        setActiveRound(null);
-                        setResumePhase(null);
-                        setPhase('tournament-end');
-                      }}
-                      className="w-full min-h-[44px] py-2.5 rounded-xl btn-gold-primary text-xs font-semibold cursor-pointer"
-                    >
-                      End Tournament &amp; Crown Winner
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                End Tournament &amp; Crown Winner
+              </Button>
+            ) : undefined
+          }
+        />
       </div>
     </MotionConfig>
   );
