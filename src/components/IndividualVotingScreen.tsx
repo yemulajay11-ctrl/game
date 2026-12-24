@@ -147,7 +147,7 @@ export function IndividualVotingScreen({
                 </p>
               </div>
 
-              <div className="space-y-2.5 max-h-[48dvh] overflow-y-auto pr-1">
+              <div className="space-y-2.5">
                 {assignments.map((candidate) => {
                   const isSelf = candidate.playerId === currentVoter.playerId;
                   const isSelected = selectedSuspectId === candidate.playerId;

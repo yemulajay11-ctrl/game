@@ -45,7 +45,7 @@ export function SettingsModal({
           onClick={handleClose}
         >
           <motion.div
-            className="w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] apple-glass-nav p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 max-h-[88dvh] overflow-y-auto"
+            className="w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] apple-glass-nav p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 max-h-[88dvh] overflow-y-auto overscroll-contain"
             initial={{ y: 32, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 32, opacity: 0, scale: 0.98 }}

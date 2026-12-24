@@ -414,7 +414,7 @@ export function ResultsScreen({
           onClick={() => setConfirmEndOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-[28px] apple-glass-nav p-6 text-center space-y-4"
+            className="w-full max-w-sm rounded-[28px] apple-glass-nav p-6 text-center space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-12 h-12 mx-auto rounded-2xl bg-[#D8C08E]/15 text-[#D8C08E] flex items-center justify-center">

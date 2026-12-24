@@ -440,7 +440,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh flex flex-col bg-apple-ambient text-[#F5F5F7] lg:pl-64">
+      <div className="min-h-dvh flex flex-col bg-apple-ambient text-[#F5F5F7] lg:pl-64 min-w-0">
         <AppNavigation
           phase={phase}
           gameMode={gameMode}
@@ -459,7 +459,7 @@ export function App() {
           onAbortRound={handleAbortRoundRequest}
         />
 
-        <main className="flex-1 flex flex-col">
+        <main className="flex-1 flex flex-col min-w-0 min-h-0">
           <AnimatePresence mode="wait">
             {phase === 'home' && (
               <motion.div
@@ -864,7 +864,7 @@ export function App() {
               onClick={() => setAbortConfirmOpen(false)}
             >
               <motion.div
-                className="w-full max-w-sm rounded-[28px] apple-glass-nav p-6 text-center space-y-4"
+                className="w-full max-w-sm rounded-[28px] apple-glass-nav p-6 text-center space-y-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
                 initial={{ scale: 0.96, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.96, opacity: 0 }}

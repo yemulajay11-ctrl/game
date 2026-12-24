@@ -82,7 +82,7 @@ export function CategorySelectionScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-32 max-w-3xl mx-auto w-full space-y-5">
+    <div className="flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-36 max-w-3xl mx-auto w-full space-y-5">
       <div className="space-y-1">
         <span className="text-xs font-medium text-[#D8C08E]">
           Continuous Play · Category Deck

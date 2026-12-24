@@ -27,6 +27,7 @@ export function RevealScreen({
   const [stage, setStage] = useState<RevealStage>('handoff');
   const [holdProgress, setHoldProgress] = useState(0);
   const holdTimerRef = useRef<number | null>(null);
+  const pointerStartYRef = useRef<number | null>(null);
 
   const currentPlayer = assignments[playerIndex];
   const totalImposters = assignments.filter((a) => a.isImposter).length;
@@ -59,6 +60,7 @@ export function RevealScreen({
       window.clearInterval(holdTimerRef.current);
       holdTimerRef.current = null;
     }
+    pointerStartYRef.current = null;
     setHoldProgress(0);
   };
 
@@ -72,14 +74,11 @@ export function RevealScreen({
     }
   };
 
-  const startHold = () => {
-    if (stage !== 'sealed') return;
-    if (revealMode === 'tap') {
-      triggerReveal();
-      return;
-    }
+  const startHold = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (stage !== 'sealed' || revealMode !== 'hold') return;
 
     stopHold();
+    pointerStartYRef.current = e.clientY;
     const startTime = Date.now();
     const duration = 320;
     holdTimerRef.current = window.setInterval(() => {
@@ -90,6 +89,12 @@ export function RevealScreen({
         triggerReveal();
       }
     }, 16);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (pointerStartYRef.current !== null && Math.abs(e.clientY - pointerStartYRef.current) > 8) {
+      stopHold();
+    }
   };
 
   const handleReady = () => {
@@ -197,7 +202,9 @@ export function RevealScreen({
               <button
                 id="reveal-unlock-btn"
                 type="button"
+                onClick={revealMode === 'tap' ? triggerReveal : undefined}
                 onPointerDown={startHold}
+                onPointerMove={handlePointerMove}
                 onPointerUp={stopHold}
                 onPointerLeave={stopHold}
                 onPointerCancel={stopHold}
@@ -207,7 +214,7 @@ export function RevealScreen({
                     triggerReveal();
                   }
                 }}
-                className="relative w-full min-h-[144px] py-10 px-6 rounded-[24px] bg-black/30 border border-[#D8C08E]/35 hover:border-[#D8C08E]/65 overflow-hidden flex flex-col items-center justify-center gap-3 transition-colors cursor-pointer touch-none"
+                className="relative w-full min-h-[144px] py-10 px-6 rounded-[24px] bg-black/30 border border-[#D8C08E]/35 hover:border-[#D8C08E]/65 overflow-hidden flex flex-col items-center justify-center gap-3 transition-colors cursor-pointer touch-pan-y"
               >
                 {revealMode === 'hold' && holdProgress > 0 && (
                   <div
