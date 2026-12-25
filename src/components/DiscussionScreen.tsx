@@ -121,8 +121,8 @@ export function DiscussionScreen({
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">
           {imposterClueType === 'category'
             ? categoryName
-            : imposterClueType === 'related_word'
-            ? 'Related Clue Active'
+            : imposterClueType === 'same_category_word'
+            ? 'Same Category Word Mode'
             : 'No Hint Mode'}
         </h1>
 

@@ -96,9 +96,11 @@ export function loadConfig(allCategoryIds: string[]): GameConfig {
         : true,
     imposterClueType:
       stored.imposterClueType === 'category' ||
-      stored.imposterClueType === 'related_word' ||
+      stored.imposterClueType === 'same_category_word' ||
       stored.imposterClueType === 'none'
         ? stored.imposterClueType
+        : (stored.imposterClueType as string | undefined) === 'related_word'
+        ? 'same_category_word'
         : 'category',
     imposterKnowsClue:
       typeof stored.imposterKnowsClue === 'boolean' ? stored.imposterKnowsClue : true,

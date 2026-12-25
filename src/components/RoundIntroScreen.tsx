@@ -60,15 +60,15 @@ export function RoundIntroScreen({
             <h2 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">
               {showCategoryPublicly
                 ? category.name
-                : imposterClueType === 'related_word'
-                ? 'Related Word Mode'
+                : imposterClueType === 'same_category_word'
+                ? 'Same Category Word Mode'
                 : 'No Hint Mode'}
             </h2>
             <p className="text-xs sm:text-sm text-[#989AA3]">
               {showCategoryPublicly
                 ? category.description
-                : imposterClueType === 'related_word'
-                ? 'Category stays hidden from imposters — each imposter sees a connected word instead.'
+                : imposterClueType === 'same_category_word'
+                ? 'Category stays hidden from imposters — they receive a different word from the same category.'
                 : 'Category stays hidden from imposters — they must deduce the word from discussion.'}
             </p>
           </div>

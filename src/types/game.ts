@@ -8,7 +8,7 @@ export type GameMode = 'quick' | 'continuous';
 
 export type VotingMode = 'group' | 'individual';
 
-export type ImposterClueType = 'category' | 'related_word' | 'none';
+export type ImposterClueType = 'category' | 'same_category_word' | 'none';
 
 export interface WordEntry {
   id: string;

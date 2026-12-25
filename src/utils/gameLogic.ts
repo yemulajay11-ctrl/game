@@ -10,7 +10,7 @@ import type {
   VotingMode,
   WordEntry,
 } from '../types/game';
-import { getAllRelatedCluesForWord, getRelatedCluePool } from '../data/relatedWords';
+import { pickSameCategoryAlternativeWord } from '../data/alternativeWords';
 
 export function getMaxImposters(playerCount: number): number {
   if (playerCount <= 4) return 1;
@@ -59,77 +59,25 @@ export function getAvailableCategories(
   return selected.length > 0 ? selected : [];
 }
 
-function isSameWord(a: string, b: string): boolean {
-  const lowerA = a.trim().toLowerCase();
-  const lowerB = b.trim().toLowerCase();
-  if (!lowerA || !lowerB) return false;
-  if (lowerA === lowerB) return true;
-  const normA = normalizeAnswer(a);
-  const normB = normalizeAnswer(b);
-  return Boolean(normA && normB && normA === normB);
-}
-
 /**
- * Selects one non-identical related word clue for imposters in `related_word` mode.
- * Handles missing mappings (e.g. custom words) via same-category siblings or category fallback.
+ * Selects a DIFFERENT valid word from the EXACT SAME category for imposters in `same_category_word` mode.
  */
-export function selectRelatedWordClue(
+export function selectSameCategoryAlternativeWord(
   category: Category,
   secretWord: WordEntry,
   difficulty: Difficulty,
-  recentClues: string[] = []
+  recentAlternatives: string[] = []
 ): { clue: string | null; updatedRecentClues: string[] } {
-  const recentSet = new Set(recentClues.map((c) => c.trim().toLowerCase()));
-
-  const dedupeSafe = (candidates: string[]): string[] => {
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const item of candidates) {
-      const trimmed = item.trim();
-      if (!trimmed || isSameWord(trimmed, secretWord.word)) continue;
-      const key = trimmed.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(trimmed);
-      }
-    }
-    return out;
-  };
-
-  // Tier 1: Curated related-word pool for selected difficulty, then any difficulty tier
-  let safeCandidates = dedupeSafe(
-    getRelatedCluePool(secretWord.id, secretWord.word, difficulty)
+  const pick = pickSameCategoryAlternativeWord(
+    category,
+    secretWord,
+    difficulty,
+    recentAlternatives
   );
-  if (safeCandidates.length === 0) {
-    safeCandidates = dedupeSafe(getAllRelatedCluesForWord(secretWord.id, secretWord.word));
-  }
-
-  // Tier 2: Missing mapping fallback (e.g. custom category) -> sibling word in same category
-  if (safeCandidates.length === 0) {
-    const difficultySiblings = getWordsForDifficulty(category, difficulty).map((w) => w.word);
-    safeCandidates = dedupeSafe(difficultySiblings);
-    if (safeCandidates.length === 0) {
-      safeCandidates = dedupeSafe(category.words.map((w) => w.word));
-    }
-  }
-
-  // Tier 3: Single-word unmapped custom category fallback -> category name if distinct from secret word
-  if (safeCandidates.length === 0) {
-    if (category.name.trim() && !isSameWord(category.name, secretWord.word)) {
-      safeCandidates = [category.name.trim()];
-    } else {
-      return { clue: null, updatedRecentClues: recentClues };
-    }
-  }
-
-  const freshCandidates = safeCandidates.filter((c) => !recentSet.has(c.toLowerCase()));
-  const pool = freshCandidates.length > 0 ? freshCandidates : safeCandidates;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-
-  const nextRecent =
-    freshCandidates.length > 0 ? [...recentClues.slice(-24), chosen] : [chosen];
-
-  return { clue: chosen, updatedRecentClues: nextRecent };
+  return {
+    clue: pick.alternativeWord ? pick.alternativeWord.word : null,
+    updatedRecentClues: pick.updatedRecentAlternatives,
+  };
 }
 
 export function createRound(
@@ -185,8 +133,8 @@ export function createRound(
   let imposterClueWord: string | null = null;
   let updatedRecentClues = recentClues;
 
-  if (clueType === 'related_word') {
-    const cluePick = selectRelatedWordClue(
+  if (clueType === 'same_category_word') {
+    const cluePick = selectSameCategoryAlternativeWord(
       chosen.category,
       chosen.word,
       config.difficulty,

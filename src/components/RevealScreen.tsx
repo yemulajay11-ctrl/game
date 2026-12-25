@@ -319,25 +319,36 @@ export function RevealScreen({
                       </div>
                     )}
 
-                    {imposterClueType === 'related_word' && imposterClueWord && (
-                      <div
-                        id="reveal-imposter-clue-box"
-                        className={`p-4 rounded-[18px] bg-[#101114]/65 border ${
-                          imposterKnowsClue
-                            ? 'border-[#DEC492]/28 space-y-1.5'
-                            : 'border-white/[0.08]'
-                        }`}
-                      >
-                        {imposterKnowsClue && (
-                          <div className="text-xs font-medium text-[#DEC492]">
-                            Your related clue
+                    {imposterClueType === 'same_category_word' &&
+                      (imposterClueWord ? (
+                        <div
+                          id="reveal-imposter-clue-box"
+                          className={`p-4 rounded-[18px] bg-[#101114]/65 border ${
+                            imposterKnowsClue
+                              ? 'border-[#DEC492]/28 space-y-1.5'
+                              : 'border-white/[0.08]'
+                          }`}
+                        >
+                          {imposterKnowsClue && (
+                            <div className="text-xs font-medium text-[#DEC492]">
+                              Your alternative word
+                            </div>
+                          )}
+                          <div className="font-display-title text-2xl sm:text-3xl font-bold text-[#F5F5F7] break-words">
+                            {imposterClueWord}
                           </div>
-                        )}
-                        <div className="font-display-title text-2xl sm:text-3xl font-bold text-[#F5F5F7] break-words">
-                          {imposterClueWord}
                         </div>
-                      </div>
-                    )}
+                      ) : (
+                        <div
+                          id="reveal-imposter-no-hint-box"
+                          className="p-4 rounded-[18px] bg-[#101114]/65 border border-white/[0.08] space-y-1"
+                        >
+                          <div className="text-sm font-semibold text-[#F5F5F7]">No Alternative Available</div>
+                          <p className="text-xs text-[#989AA3]">
+                            This category needs at least 2 distinct words for an alternative word.
+                          </p>
+                        </div>
+                      ))}
 
                     {imposterClueType === 'none' && (
                       <div

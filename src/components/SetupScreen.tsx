@@ -524,9 +524,9 @@ export function SetupScreen({
           </div>
           <span className="px-2.5 py-1 rounded-[10px] text-[11px] font-medium bg-[#DEC492]/15 text-[#DEC492]">
             {config.imposterClueType === 'category'
-              ? 'Category'
-              : config.imposterClueType === 'related_word'
-              ? 'Related Word'
+              ? 'Category Hint'
+              : config.imposterClueType === 'same_category_word'
+              ? 'Same Category Word'
               : 'No Hint'}
           </span>
         </div>
@@ -536,14 +536,14 @@ export function SetupScreen({
             [
               {
                 value: 'category' as ImposterClueType,
-                label: 'Category',
-                desc: 'Classic category hint',
+                label: 'Category Hint',
+                desc: 'Imposter sees the category name',
                 icon: Tags,
               },
               {
-                value: 'related_word' as ImposterClueType,
-                label: 'Related Word',
-                desc: 'Connected word clue',
+                value: 'same_category_word' as ImposterClueType,
+                label: 'Same Category Word',
+                desc: 'Another word from same category',
                 icon: Link2,
               },
               {
@@ -591,27 +591,27 @@ export function SetupScreen({
         {/* Independent Clue Awareness Setting */}
         <div
           className={`pt-3.5 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
-            config.imposterClueType !== 'related_word' ? 'opacity-65' : ''
+            config.imposterClueType !== 'same_category_word' ? 'opacity-65' : ''
           }`}
         >
           <div className="space-y-0.5 min-w-0">
             <div className="text-xs sm:text-sm font-medium text-[#F5F5F7]">
-              Should the imposter know they are receiving a clue?
+              Should the imposter know it&apos;s an alternative word?
             </div>
             <p className="text-xs text-[#989AA3] leading-snug">
-              {config.imposterClueType === 'related_word'
+              {config.imposterClueType === 'same_category_word'
                 ? config.imposterKnowsClue
-                  ? 'ON — Displays "Your related clue: [Word]" on their card.'
-                  : 'OFF — Displays only the word without explaining it.'
+                  ? 'ON — Displays "Your alternative word: [Word]" on their card.'
+                  : 'OFF — Displays only "[Word]" without an explanation.'
                 : config.imposterClueType === 'category'
-                ? 'Category mode keeps the classic category presentation.'
+                ? 'Category Hint keeps the existing category presentation.'
                 : 'Has no effect in No Hint mode.'}
             </p>
           </div>
 
           <div
             role="group"
-            aria-label="Should the imposter know they are receiving a clue?"
+            aria-label="Should the imposter know it's an alternative word?"
             className="grid grid-cols-2 gap-1 bg-[#101114]/65 p-1 rounded-[12px] border border-white/[0.07] shrink-0 self-start sm:self-center min-w-[132px]"
           >
             <button
