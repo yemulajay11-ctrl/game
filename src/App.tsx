@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
 import { BUILTIN_CATEGORIES } from './data/words';
@@ -35,23 +35,60 @@ import { AppNavigation, type NavTab } from './components/AppNavigation';
 import { Button } from './components/ui/Button';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { Toast, type ToastMessage } from './components/ui/Toast';
-import { SettingsModal } from './components/SettingsModal';
-import { SettingsView } from './components/SettingsView';
 import { HomeScreen } from './components/HomeScreen';
-import { LeaderboardView } from './components/LeaderboardView';
-import { RulesScreen } from './components/RulesScreen';
-import { CustomWordsScreen } from './components/CustomWordsScreen';
-import { SetupScreen } from './components/SetupScreen';
-import { VotingModeScreen } from './components/VotingModeScreen';
-import { CategorySelectionScreen } from './components/CategorySelectionScreen';
-import { RoundIntroScreen } from './components/RoundIntroScreen';
-import { RevealScreen } from './components/RevealScreen';
-import { DiscussionScreen } from './components/DiscussionScreen';
-import { VotingScreen } from './components/VotingScreen';
-import { IndividualVotingScreen } from './components/IndividualVotingScreen';
-import { VotingResultsScreen } from './components/VotingResultsScreen';
-import { ResultsScreen } from './components/ResultsScreen';
-import { TournamentEndScreen } from './components/TournamentEndScreen';
+
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const LeaderboardView = lazy(() =>
+  import('./components/LeaderboardView').then((m) => ({ default: m.LeaderboardView }))
+);
+const RulesScreen = lazy(() =>
+  import('./components/RulesScreen').then((m) => ({ default: m.RulesScreen }))
+);
+const CustomWordsScreen = lazy(() =>
+  import('./components/CustomWordsScreen').then((m) => ({ default: m.CustomWordsScreen }))
+);
+const SetupScreen = lazy(() =>
+  import('./components/SetupScreen').then((m) => ({ default: m.SetupScreen }))
+);
+const VotingModeScreen = lazy(() =>
+  import('./components/VotingModeScreen').then((m) => ({ default: m.VotingModeScreen }))
+);
+const CategorySelectionScreen = lazy(() =>
+  import('./components/CategorySelectionScreen').then((m) => ({
+    default: m.CategorySelectionScreen,
+  }))
+);
+const RoundIntroScreen = lazy(() =>
+  import('./components/RoundIntroScreen').then((m) => ({ default: m.RoundIntroScreen }))
+);
+const RevealScreen = lazy(() =>
+  import('./components/RevealScreen').then((m) => ({ default: m.RevealScreen }))
+);
+const DiscussionScreen = lazy(() =>
+  import('./components/DiscussionScreen').then((m) => ({ default: m.DiscussionScreen }))
+);
+const VotingScreen = lazy(() =>
+  import('./components/VotingScreen').then((m) => ({ default: m.VotingScreen }))
+);
+const IndividualVotingScreen = lazy(() =>
+  import('./components/IndividualVotingScreen').then((m) => ({
+    default: m.IndividualVotingScreen,
+  }))
+);
+const VotingResultsScreen = lazy(() =>
+  import('./components/VotingResultsScreen').then((m) => ({ default: m.VotingResultsScreen }))
+);
+const ResultsScreen = lazy(() =>
+  import('./components/ResultsScreen').then((m) => ({ default: m.ResultsScreen }))
+);
+const TournamentEndScreen = lazy(() =>
+  import('./components/TournamentEndScreen').then((m) => ({ default: m.TournamentEndScreen }))
+);
 
 function createInitialTournament(votingMode: VotingMode = 'group'): ContinuousTournamentState {
   return {
@@ -90,8 +127,10 @@ export function App() {
 
   // Sensitive round roles & secret words stay strictly in React memory (never persisted)
   const [activeRound, setActiveRound] = useState<ActiveRound | null>(null);
+  const activeRoundRef = useRef<ActiveRound | null>(activeRound);
   const [recentWordIds, setRecentWordIds] = useState<string[]>([]);
   const [recentClues, setRecentClues] = useState<string[]>([]);
+  const [lastImposterIds, setLastImposterIds] = useState<string[]>([]);
   const [lastWordId, setLastWordId] = useState<string | null>(null);
   const [lastCategoryName, setLastCategoryName] = useState<string | null>(null);
   const [lastWinner, setLastWinner] = useState<'citizens' | 'imposters' | null>(null);
@@ -105,6 +144,10 @@ export function App() {
   const [tournament, setTournament] = useState<ContinuousTournamentState>(() =>
     createInitialTournament('group')
   );
+
+  useEffect(() => {
+    activeRoundRef.current = activeRound;
+  }, [activeRound]);
 
   useEffect(() => {
     soundEngine.setMuted(!settings.soundEnabled);
@@ -206,13 +249,25 @@ export function App() {
         nextRoundNumber,
         recentWordIds,
         lastWordId,
-        recentClues
+        recentClues,
+        lastImposterIds
       );
       if (!result) return;
 
+      if (modeOverride === 'continuous' && tournament.roundsCompleted > 0) {
+        const rankSnapshot = extractRankMap(leaderboardEntries);
+        setTournament((prev) => ({
+          ...prev,
+          previousRanks: rankSnapshot,
+          latestRoundScores: [],
+        }));
+      }
+
+      activeRoundRef.current = result.round;
       setActiveRound(result.round);
       setRecentWordIds(result.updatedRecentWordIds);
       setRecentClues(result.updatedRecentClues);
+      setLastImposterIds(result.selectedImposterIds);
       setLastWordId(result.round.secretWord.id);
       const nextPhase: GamePhase = modeOverride === 'continuous' ? 'round-intro' : 'reveal';
       setResumePhase(nextPhase);
@@ -222,7 +277,9 @@ export function App() {
       allCategories,
       config,
       gameMode,
+      lastImposterIds,
       lastWordId,
+      leaderboardEntries,
       recentClues,
       recentWordIds,
       sessionStats.roundsPlayed,
@@ -272,17 +329,24 @@ export function App() {
         prev.assignments.filter((a) => a.isImposter).map((a) => a.playerId)
       );
       const caughtImposterIds = votedPlayerIds.filter((id) => imposterIds.has(id));
-      return {
+      const next = {
         ...prev,
         votedPlayerIds,
         caughtImposterIds,
       };
+      activeRoundRef.current = next;
+      return next;
     });
     navigatePhase('results');
   };
 
   const handleCompleteIndividualVoting = (votes: Record<string, string>) => {
-    setActiveRound((prev) => (prev ? { ...prev, individualVotes: votes } : null));
+    setActiveRound((prev) => {
+      if (!prev) return null;
+      const next = { ...prev, individualVotes: votes };
+      activeRoundRef.current = next;
+      return next;
+    });
     navigatePhase('voting-results');
   };
 
@@ -297,13 +361,15 @@ export function App() {
         prev.assignments.filter((a) => a.isImposter).map((a) => a.playerId)
       );
       const caughtImposterIds = accusedPlayerIds.filter((id) => imposterIds.has(id));
-      return {
+      const next = {
         ...prev,
         votedPlayerIds: accusedPlayerIds,
         caughtImposterIds,
         tiedSuspectIds: tiedIds,
         tieBroken,
       };
+      activeRoundRef.current = next;
+      return next;
     });
     navigatePhase('results');
   };
@@ -314,96 +380,91 @@ export function App() {
       guessAttempt: string | null,
       guessCorrect: boolean | null
     ) => {
-      setActiveRound((prev) => {
-        if (!prev) return null;
-        const previousWinner = prev.winner;
+      const current = activeRoundRef.current;
+      if (!current) return;
 
-        const updatedRound: ActiveRound = {
-          ...prev,
-          winner,
-          imposterGuessAttempt: guessAttempt,
-          imposterGuessCorrect: guessCorrect,
-        };
+      const previousWinner = current.winner;
+      if (
+        previousWinner === winner &&
+        current.imposterGuessAttempt === guessAttempt &&
+        current.imposterGuessCorrect === guessCorrect
+      ) {
+        return;
+      }
 
-        if (previousWinner === null) {
-          setLastCategoryName(prev.category.name);
-          setLastWinner(winner);
-          setSessionStats((stats) => ({
-            roundsPlayed: stats.roundsPlayed + 1,
-            citizenWins: stats.citizenWins + (winner === 'citizens' ? 1 : 0),
-            imposterWins: stats.imposterWins + (winner === 'imposters' ? 1 : 0),
-          }));
+      const updatedRound: ActiveRound = {
+        ...current,
+        winner,
+        imposterGuessAttempt: guessAttempt,
+        imposterGuessCorrect: guessCorrect,
+      };
 
-          if (gameMode === 'continuous') {
-            setTournament((t) => {
-              if (t.scoredRounds.includes(prev.roundNumber)) {
-                return t;
-              }
-              const roundEvents = calculateContinuousRoundScores(updatedRound, t.votingMode);
-              const nextScores = { ...t.scores };
-              for (const p of config.players) {
-                if (nextScores[p.id] === undefined) nextScores[p.id] = 0;
-              }
-              for (const ev of roundEvents) {
-                nextScores[ev.playerId] = (nextScores[ev.playerId] ?? 0) + ev.points;
-              }
-              return {
-                ...t,
-                scores: nextScores,
-                scoredRounds: [...t.scoredRounds, prev.roundNumber],
-                latestRoundScores: roundEvents,
-                roundHistory: [
-                  ...t.roundHistory,
-                  {
-                    roundNumber: prev.roundNumber,
-                    categoryName: prev.category.name,
-                    winner,
-                    events: roundEvents,
-                  },
-                ],
-                roundsCompleted: Math.max(t.roundsCompleted, prev.roundNumber),
-              };
-            });
-          }
-        } else if (previousWinner !== winner && gameMode === 'quick') {
-          setLastWinner(winner);
-          setSessionStats((stats) => ({
-            ...stats,
-            citizenWins: Math.max(0, stats.citizenWins + (winner === 'citizens' ? 1 : -1)),
-            imposterWins: Math.max(0, stats.imposterWins + (winner === 'imposters' ? 1 : -1)),
-          }));
+      activeRoundRef.current = updatedRound;
+      setActiveRound(updatedRound);
+
+      if (previousWinner === null) {
+        setLastCategoryName(current.category.name);
+        setLastWinner(winner);
+        setSessionStats((stats) => ({
+          roundsPlayed: stats.roundsPlayed + 1,
+          citizenWins: stats.citizenWins + (winner === 'citizens' ? 1 : 0),
+          imposterWins: stats.imposterWins + (winner === 'imposters' ? 1 : 0),
+        }));
+
+        if (gameMode === 'continuous') {
+          setTournament((t) => {
+            if (t.scoredRounds.includes(current.roundNumber)) {
+              return t;
+            }
+            const roundEvents = calculateContinuousRoundScores(updatedRound, t.votingMode);
+            const nextScores = { ...t.scores };
+            for (const p of config.players) {
+              if (nextScores[p.id] === undefined) nextScores[p.id] = 0;
+            }
+            for (const ev of roundEvents) {
+              nextScores[ev.playerId] = (nextScores[ev.playerId] ?? 0) + ev.points;
+            }
+            return {
+              ...t,
+              scores: nextScores,
+              scoredRounds: [...t.scoredRounds, current.roundNumber],
+              latestRoundScores: roundEvents,
+              roundHistory: [
+                ...t.roundHistory,
+                {
+                  roundNumber: current.roundNumber,
+                  categoryName: current.category.name,
+                  winner,
+                  events: roundEvents,
+                },
+              ],
+              roundsCompleted: Math.max(t.roundsCompleted, current.roundNumber),
+            };
+          });
         }
-
-        return updatedRound;
-      });
+      } else if (previousWinner !== winner && gameMode === 'quick') {
+        setLastWinner(winner);
+        setSessionStats((stats) => ({
+          ...stats,
+          citizenWins: Math.max(0, stats.citizenWins + (winner === 'citizens' ? 1 : -1)),
+          imposterWins: Math.max(0, stats.imposterWins + (winner === 'imposters' ? 1 : -1)),
+        }));
+      }
     },
     [config.players, gameMode]
   );
 
   const handleNextContinuousRound = () => {
-    const rankSnapshot = extractRankMap(leaderboardEntries);
-    setTournament((prev) => ({
-      ...prev,
-      previousRanks: rankSnapshot,
-      latestRoundScores: [],
-    }));
     startNewRound(config, 'continuous');
   };
 
   const handleOpenCategoriesBetweenRounds = () => {
-    const rankSnapshot = extractRankMap(leaderboardEntries);
-    setTournament((prev) => ({
-      ...prev,
-      previousRanks: rankSnapshot,
-      latestRoundScores: [],
-    }));
-    setActiveRound(null);
-    setResumePhase(null);
     setPhase('category-select');
   };
 
   const handleStartContinuousTournamentSetup = () => {
     setGameMode('continuous');
+    activeRoundRef.current = null;
     setActiveRound(null);
     setResumePhase(null);
     setTournament(createInitialTournament(tournament.votingMode));
@@ -415,6 +476,7 @@ export function App() {
     for (const p of config.players) {
       initialScores[p.id] = 0;
     }
+    activeRoundRef.current = null;
     setActiveRound(null);
     setResumePhase(null);
     setTournament({
@@ -431,6 +493,7 @@ export function App() {
 
   const handleAbortRoundRequest = () => {
     if (phase === 'results') {
+      activeRoundRef.current = null;
       setActiveRound(null);
       setResumePhase(null);
       setPhase(gameMode === 'continuous' ? 'home' : 'setup');
@@ -442,6 +505,7 @@ export function App() {
   const confirmAbortRound = () => {
     soundEngine.play('hide');
     setAbortConfirmOpen(false);
+    activeRoundRef.current = null;
     setActiveRound(null);
     setResumePhase(null);
     setPhase(gameMode === 'continuous' ? 'home' : 'setup');
@@ -451,6 +515,7 @@ export function App() {
     setSessionStats({ roundsPlayed: 0, citizenWins: 0, imposterWins: 0 });
     setRecentWordIds([]);
     setRecentClues([]);
+    setLastImposterIds([]);
     setLastWordId(null);
     setLastCategoryName(null);
     setLastWinner(null);
@@ -463,6 +528,7 @@ export function App() {
     soundEngine.setMuted(!DEFAULT_SETTINGS.soundEnabled);
     setCustomCategories([]);
     setConfig(DEFAULT_CONFIG);
+    activeRoundRef.current = null;
     setActiveRound(null);
     setResumePhase(null);
     setTournament(createInitialTournament('group'));
@@ -470,6 +536,7 @@ export function App() {
     setSessionStats({ roundsPlayed: 0, citizenWins: 0, imposterWins: 0 });
     setRecentWordIds([]);
     setRecentClues([]);
+    setLastImposterIds([]);
     setLastWordId(null);
     setLastCategoryName(null);
     setLastWinner(null);
@@ -496,13 +563,26 @@ export function App() {
           onToggleSound={handleToggleSound}
           onOpenSettingsModal={() => setSettingsOpen(true)}
           onBackHome={() => {
+            if (phase === 'category-select' && tournament.roundsCompleted > 0 && activeRound) {
+              setPhase('results');
+              return;
+            }
+            if (phase === 'voting-mode') {
+              setPhase('setup');
+              return;
+            }
+            if (phase === 'category-select') {
+              setPhase('voting-mode');
+              return;
+            }
             setPhase('home');
           }}
           onAbortRound={handleAbortRoundRequest}
         />
 
         <main className="flex-1 flex flex-col min-w-0 min-h-0">
-          <AnimatePresence mode="wait">
+          <Suspense fallback={<div className="flex-1 flex items-center justify-center p-8 text-xs text-[#989AA3]">Loading...</div>}>
+            <AnimatePresence mode="wait">
             {phase === 'home' && (
               <motion.div
                 key="phase-home"
@@ -694,7 +774,7 @@ export function App() {
                   onStartRound={() => startNewRound(config, 'continuous')}
                   onOpenCustomWords={() => setPhase('custom-words')}
                   onBack={() =>
-                    setPhase(tournament.roundsCompleted > 0 ? 'results' : 'voting-mode')
+                    setPhase(tournament.roundsCompleted > 0 && activeRound ? 'results' : 'voting-mode')
                   }
                 />
               </motion.div>
@@ -854,6 +934,7 @@ export function App() {
                       : startNewRound(config, 'quick')
                   }
                   onChangeSetup={() => {
+                    activeRoundRef.current = null;
                     setActiveRound(null);
                     setResumePhase(null);
                     setPhase('setup');
@@ -862,11 +943,13 @@ export function App() {
                     gameMode === 'continuous' ? handleOpenCategoriesBetweenRounds : undefined
                   }
                   onEndTournament={() => {
+                    activeRoundRef.current = null;
                     setActiveRound(null);
                     setResumePhase(null);
                     setPhase('tournament-end');
                   }}
                   onGoHome={() => {
+                    activeRoundRef.current = null;
                     setActiveRound(null);
                     setResumePhase(null);
                     setPhase('home');
@@ -890,6 +973,7 @@ export function App() {
                   roundHistory={tournament.roundHistory}
                   onStartNewTournament={handleStartNewTournamentKeepingPlayers}
                   onGoHome={() => {
+                    activeRoundRef.current = null;
                     setActiveRound(null);
                     setResumePhase(null);
                     setPhase('home');
@@ -897,16 +981,19 @@ export function App() {
                 />
               </motion.div>
             )}
-          </AnimatePresence>
+            </AnimatePresence>
+          </Suspense>
         </main>
 
-        <SettingsModal
-          open={settingsOpen}
-          settings={settings}
-          onClose={() => setSettingsOpen(false)}
-          onUpdateSettings={handleUpdateSettings}
-          onResetAllData={handleResetAllData}
-        />
+        <Suspense fallback={null}>
+          <SettingsModal
+            open={settingsOpen}
+            settings={settings}
+            onClose={() => setSettingsOpen(false)}
+            onUpdateSettings={handleUpdateSettings}
+            onResetAllData={handleResetAllData}
+          />
+        </Suspense>
 
         <ConfirmDialog
           open={abortConfirmOpen}

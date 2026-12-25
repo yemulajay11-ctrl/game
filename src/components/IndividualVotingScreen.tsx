@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, ShieldCheck, Smartphone, Vote } from 'lucide-react';
 import type { ImposterClueType, RoundAssignment } from '../types/game';
@@ -32,6 +32,15 @@ export function IndividualVotingScreen({
   const [stage, setStage] = useState<VoteStage>('handoff');
   const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(null);
   const [votes, setVotes] = useState<Record<string, string>>({});
+  const transitionTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
 
   const currentVoter = assignments[voterIndex];
 
@@ -44,7 +53,9 @@ export function IndividualVotingScreen({
   };
 
   const handleLockVote = () => {
-    if (!selectedSuspectId || selectedSuspectId === currentVoter.playerId) return;
+    if (!selectedSuspectId || selectedSuspectId === currentVoter.playerId || stage === 'clearing') {
+      return;
+    }
 
     triggerHaptic('medium');
     soundEngine.play('hide');
@@ -57,7 +68,11 @@ export function IndividualVotingScreen({
     setStage('clearing');
     onNotify?.(`${currentVoter.playerName}'s vote sealed`);
 
-    window.setTimeout(() => {
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
       if (voterIndex + 1 < assignments.length) {
         setVoterIndex((prev) => prev + 1);
         setStage('handoff');

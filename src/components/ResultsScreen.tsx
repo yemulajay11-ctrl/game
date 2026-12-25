@@ -56,6 +56,7 @@ export function ResultsScreen({
   onGoHome,
 }: ResultsScreenProps) {
   const [guessInput, setGuessInput] = useState('');
+  const [pendingGuessReview, setPendingGuessReview] = useState<string | null>(null);
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
 
   const isContinuous = gameMode === 'continuous';
@@ -66,9 +67,8 @@ export function ResultsScreen({
     : round.votedPlayerIds.filter((id) => imposterIds.has(id));
   const wrongVotes = round.votedPlayerIds.filter((id) => !imposterIds.has(id));
 
-  const isImposterCaught = isContinuous
-    ? caughtImposters.length > 0
-    : caughtImposters.length === imposters.length;
+  const isImposterCaught = caughtImposters.length > 0;
+  const caughtAllImposters = caughtImposters.length === imposters.length;
 
   const awaitingFinalGuess =
     round.winner === null && isImposterCaught && allowImposterGuess;
@@ -93,7 +93,11 @@ export function ResultsScreen({
     if (matched) {
       triggerHaptic('success');
       soundEngine.play('imposter-win', 0.85);
+      setPendingGuessReview(null);
       onResolveRound('imposters', trimmed, true);
+    } else if (isContinuous) {
+      soundEngine.play('tap');
+      setPendingGuessReview(trimmed);
     } else {
       triggerHaptic('success');
       soundEngine.play('victory', 0.85);
@@ -103,6 +107,7 @@ export function ResultsScreen({
 
   const handleSkipGuess = () => {
     soundEngine.play('victory', 0.85);
+    setPendingGuessReview(null);
     onResolveRound('citizens', '(Skipped)', false);
   };
 
@@ -112,7 +117,78 @@ export function ResultsScreen({
 
   return (
     <div className="flex-1 flex flex-col justify-between px-4 sm:px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-3xl mx-auto w-full space-y-5">
-      {awaitingFinalGuess ? (
+      {awaitingFinalGuess && pendingGuessReview ? (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="my-auto max-w-lg mx-auto w-full"
+        >
+          <GlassCard variant="champagne" padding="lg" className="text-center space-y-5 rounded-[28px]">
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-[#DEC492]">Group Decision Required</span>
+              <h1 className="font-display-title text-2xl sm:text-3xl font-bold text-[#F5F5F7]">
+                Close Enough?
+              </h1>
+              <p className="text-xs sm:text-sm text-[#989AA3] leading-relaxed">
+                Confirm whether the guess counts before locking Continuous Play tournament points.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+              <div className="p-3.5 rounded-[16px] bg-[#101114]/65 border border-white/[0.08] space-y-1">
+                <div className="text-[11px] text-[#989AA3]">Submitted Guess</div>
+                <div className="text-base font-bold text-[#F5F5F7] break-words">
+                  &ldquo;{pendingGuessReview}&rdquo;
+                </div>
+              </div>
+              <div className="p-3.5 rounded-[16px] bg-[#101114]/65 border border-[#DEC492]/30 space-y-1">
+                <div className="text-[11px] text-[#DEC492]">Actual Secret Word</div>
+                <div className="text-base font-bold text-[#F5F5F7] break-words">
+                  {round.secretWord.word}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              <Button
+                id="results-review-reject-btn"
+                type="button"
+                variant="primary"
+                fullWidth
+                haptic="medium"
+                onClick={() => {
+                  triggerHaptic('success');
+                  soundEngine.play('victory', 0.85);
+                  const attempt = pendingGuessReview;
+                  setPendingGuessReview(null);
+                  onResolveRound('citizens', attempt, false);
+                }}
+              >
+                <CheckCircle2 className="w-4 h-4 stroke-[1.75]" />
+                <span>Incorrect — Normal Players Win</span>
+              </Button>
+
+              <Button
+                id="results-review-accept-btn"
+                type="button"
+                variant="danger"
+                fullWidth
+                haptic="medium"
+                onClick={() => {
+                  triggerHaptic('warning');
+                  soundEngine.play('imposter-win', 0.85);
+                  const attempt = pendingGuessReview;
+                  setPendingGuessReview(null);
+                  onResolveRound('imposters', attempt, true);
+                }}
+              >
+                <EyeOff className="w-4 h-4 stroke-[1.75]" />
+                <span>Close Enough — Imposter Wins (+5 pts)</span>
+              </Button>
+            </div>
+          </GlassCard>
+        </motion.div>
+      ) : awaitingFinalGuess ? (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -223,12 +299,16 @@ export function ResultsScreen({
                   {round.winner === 'citizens'
                     ? round.imposterGuessAttempt
                       ? 'The Imposter was caught and missed the final guess.'
-                      : 'You spotted the Imposter!'
+                      : caughtAllImposters
+                      ? imposters.length > 1
+                        ? 'You spotted all Imposters!'
+                        : 'You spotted the Imposter!'
+                      : 'You caught an Imposter on the vote!'
                     : round.imposterGuessCorrect
                     ? 'Caught — but the Imposter guessed the secret word!'
                     : wrongVotes.length > 0 && caughtImposters.length === 0
                     ? 'An innocent player was accused. The Imposter slipped away.'
-                    : 'At least one Imposter escaped detection.'}
+                    : 'No Imposter was caught.'}
                 </p>
               </div>
             </GlassCard>

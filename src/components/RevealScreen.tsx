@@ -37,6 +37,7 @@ export function RevealScreen({
   const [stage, setStage] = useState<RevealStage>('handoff');
   const [holdProgress, setHoldProgress] = useState(0);
   const holdTimerRef = useRef<number | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
   const pointerStartYRef = useRef<number | null>(null);
 
   const currentPlayer = assignments[playerIndex];
@@ -59,6 +60,9 @@ export function RevealScreen({
     return () => {
       if (holdTimerRef.current) {
         window.clearInterval(holdTimerRef.current);
+      }
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
       }
     };
   }, []);
@@ -113,11 +117,16 @@ export function RevealScreen({
   };
 
   const handleHideAndNext = () => {
+    if (stage === 'clearing') return;
     stopHold();
     soundEngine.play('hide');
     setStage('clearing');
 
-    window.setTimeout(() => {
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
       if (playerIndex + 1 < assignments.length) {
         setPlayerIndex((prev) => prev + 1);
         setStage('handoff');

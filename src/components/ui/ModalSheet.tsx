@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { soundEngine } from '../../utils/sound';
@@ -20,6 +20,8 @@ export function ModalSheet({
   maxWidthClass = 'sm:max-w-md',
   children,
 }: ModalSheetProps) {
+  const titleId = useId();
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -43,6 +45,7 @@ export function ModalSheet({
           <motion.div
             role="dialog"
             aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
             className={`w-full ${maxWidthClass} rounded-t-[28px] sm:rounded-[28px] gupt-nav-glass p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 max-h-[88dvh] overflow-y-auto overscroll-contain`}
             initial={{ y: 28, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -56,7 +59,11 @@ export function ModalSheet({
             {(title || subtitle) && (
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  {title && <h2 className="text-xl font-bold text-[#F5F5F7]">{title}</h2>}
+                  {title && (
+                    <h2 id={titleId} className="text-xl font-bold text-[#F5F5F7]">
+                      {title}
+                    </h2>
+                  )}
                   {subtitle && <p className="text-xs text-[#989AA3] mt-0.5">{subtitle}</p>}
                 </div>
                 <button

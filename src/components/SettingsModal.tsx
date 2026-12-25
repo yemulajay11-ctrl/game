@@ -72,6 +72,7 @@ export function SettingsModal({
             settings.soundEnabled ? 'bg-[#30D158]' : 'bg-white/15'
           }`}
           aria-pressed={settings.soundEnabled}
+          aria-label="Toggle Sound Effects"
         >
           <span
             className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${
@@ -165,6 +166,7 @@ export function SettingsModal({
             settings.allowImposterGuess ? 'bg-[#30D158]' : 'bg-white/15'
           }`}
           aria-pressed={settings.allowImposterGuess}
+          aria-label="Toggle Imposter Final Guess"
         >
           <span
             className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${

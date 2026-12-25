@@ -23,10 +23,13 @@ export function clampImposterCount(imposterCount: number, playerCount: number): 
   return Math.max(1, Math.min(imposterCount, max));
 }
 
-export function shuffleArray<T>(items: T[]): T[] {
+export function shuffleArray<T>(
+  items: T[],
+  rng: () => number = Math.random
+): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
@@ -66,13 +69,15 @@ export function selectSameCategoryAlternativeWord(
   category: Category,
   secretWord: WordEntry,
   difficulty: Difficulty,
-  recentAlternatives: string[] = []
+  recentAlternatives: string[] = [],
+  rng: () => number = Math.random
 ): { clue: string | null; updatedRecentClues: string[] } {
   const pick = pickSameCategoryAlternativeWord(
     category,
     secretWord,
     difficulty,
-    recentAlternatives
+    recentAlternatives,
+    rng
   );
   return {
     clue: pick.alternativeWord ? pick.alternativeWord.word : null,
@@ -86,11 +91,14 @@ export function createRound(
   roundNumber: number,
   recentWordIds: string[],
   previousRoundWordId: string | null,
-  recentClues: string[] = []
+  recentClues: string[] = [],
+  previousImposterIds: readonly string[] = [],
+  rng: () => number = Math.random
 ): {
   round: ActiveRound;
   updatedRecentWordIds: string[];
   updatedRecentClues: string[];
+  selectedImposterIds: string[];
 } | null {
   const candidateCategories = getAvailableCategories(allCategories, config);
   if (candidateCategories.length === 0) return null;
@@ -115,14 +123,15 @@ export function createRound(
 
   const categoriesInPool = Array.from(new Set(finalPool.map((p) => p.category.id)));
   const chosenCategoryId =
-    categoriesInPool[Math.floor(Math.random() * categoriesInPool.length)];
+    categoriesInPool[Math.floor(rng() * categoriesInPool.length)];
   const categoryWords = finalPool.filter((p) => p.category.id === chosenCategoryId);
-  const chosen = categoryWords[Math.floor(Math.random() * categoryWords.length)];
+  const chosen = categoryWords[Math.floor(rng() * categoryWords.length)];
 
   const safeImposterCount = clampImposterCount(config.imposterCount, config.players.length);
-  const assignments = assignRoles(config.players, safeImposterCount);
+  const assignments = assignRoles(config.players, safeImposterCount, previousImposterIds, rng);
+  const selectedImposterIds = assignments.filter((a) => a.isImposter).map((a) => a.playerId);
   const startingPlayer =
-    config.players[Math.floor(Math.random() * config.players.length)]?.name ?? 'Player 1';
+    config.players[Math.floor(rng() * config.players.length)]?.name ?? 'Player 1';
 
   const updatedRecentWordIds =
     freshPairs.length > 0 ? [...recentWordIds, chosen.word.id] : [chosen.word.id];
@@ -138,7 +147,8 @@ export function createRound(
       chosen.category,
       chosen.word,
       config.difficulty,
-      recentClues
+      recentClues,
+      rng
     );
     imposterClueWord = cluePick.clue;
     updatedRecentClues = cluePick.updatedRecentClues;
@@ -162,12 +172,40 @@ export function createRound(
     },
     updatedRecentWordIds,
     updatedRecentClues,
+    selectedImposterIds,
   };
 }
 
-export function assignRoles(players: Player[], imposterCount: number): RoundAssignment[] {
-  const shuffledIds = shuffleArray(players.map((p) => p.id));
-  const imposterIds = new Set(shuffledIds.slice(0, imposterCount));
+/**
+ * Assigns imposters with fair anti-repeat rotation:
+ * - Prioritizes players who were NOT imposters in `previousImposterIds`
+ * - Minimizes overlap with the previous imposter team when full avoidance isn't mathematically possible
+ * - Preserves unbiased randomness among eligible players and never violates valid player/imposter counts
+ */
+export function assignRoles(
+  players: Player[],
+  imposterCount: number,
+  previousImposterIds: readonly string[] = [],
+  rng: () => number = Math.random
+): RoundAssignment[] {
+  if (players.length === 0) return [];
+  const maxAllowed = Math.max(0, players.length - 1);
+  const safeCount = Math.max(0, Math.min(imposterCount, maxAllowed));
+
+  const prevSet = new Set(previousImposterIds);
+  const eligibleFreshIds = players.filter((p) => !prevSet.has(p.id)).map((p) => p.id);
+  const previousCohortIds = players.filter((p) => prevSet.has(p.id)).map((p) => p.id);
+
+  const shuffledFresh = shuffleArray(eligibleFreshIds, rng);
+  const selectedIds = shuffledFresh.slice(0, safeCount);
+
+  if (selectedIds.length < safeCount) {
+    const shuffledPrevious = shuffleArray(previousCohortIds, rng);
+    const needed = safeCount - selectedIds.length;
+    selectedIds.push(...shuffledPrevious.slice(0, needed));
+  }
+
+  const imposterIds = new Set(selectedIds);
 
   return players.map((player) => ({
     playerId: player.id,

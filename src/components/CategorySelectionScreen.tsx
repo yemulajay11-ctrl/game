@@ -196,28 +196,34 @@ export function CategorySelectionScreen({
       </div>
 
       {/* Category Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {filteredCategories.map((cat) => {
-          const wordCount = getWordsForDifficulty(cat, difficulty).length;
-          const isEmpty = cat.words.length === 0;
-          const isSelected =
-            !isEmpty && (randomCategoryMode || selectedCategoryIds.includes(cat.id));
+      {filteredCategories.length === 0 ? (
+        <div className="p-5 rounded-[18px] bg-white/[0.03] border border-white/[0.07] text-center text-xs sm:text-sm text-[#989AA3]">
+          No categories match &ldquo;{search.trim()}&rdquo;.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {filteredCategories.map((cat) => {
+            const wordCount = getWordsForDifficulty(cat, difficulty).length;
+            const isEmpty = cat.words.length === 0;
+            const isSelected =
+              !isEmpty && (randomCategoryMode || selectedCategoryIds.includes(cat.id));
 
-          return (
-            <CategoryCard
-              key={cat.id}
-              id={`cat-select-card-${cat.id}`}
-              name={cat.name}
-              icon={cat.icon}
-              subtitle={isEmpty ? 'No words yet' : `${wordCount} words · ${difficulty}`}
-              isCustom={cat.isCustom}
-              selected={isSelected}
-              disabled={isEmpty}
-              onClick={() => handleToggleCategory(cat.id)}
-            />
-          );
-        })}
-      </div>
+            return (
+              <CategoryCard
+                key={cat.id}
+                id={`cat-select-card-${cat.id}`}
+                name={cat.name}
+                icon={cat.icon}
+                subtitle={isEmpty ? 'No words yet' : `${wordCount} words · ${difficulty}`}
+                isCustom={cat.isCustom}
+                selected={isSelected}
+                disabled={isEmpty}
+                onClick={() => handleToggleCategory(cat.id)}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {selectedPlayableCount === 0 && (
         <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-[12px] bg-[#FF453A]/10 border border-[#FF453A]/25 text-xs text-[#FF6961]">

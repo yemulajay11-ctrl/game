@@ -103,7 +103,7 @@ export function SetupScreen({
     if (clamped > playerCount) {
       for (let i = playerCount; i < clamped; i++) {
         nextPlayers.push({
-          id: `p_${Date.now()}_${i}`,
+          id: `p_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
           name: `Player ${i + 1}`,
         });
       }
@@ -125,7 +125,13 @@ export function SetupScreen({
     const fallbackName = trimmed || `Player ${playerCount + 1}`;
     triggerHaptic('light');
     soundEngine.play('tap');
-    const nextPlayers = [...config.players, { id: `p_${Date.now()}`, name: fallbackName }];
+    const nextPlayers = [
+      ...config.players,
+      {
+        id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: fallbackName,
+      },
+    ];
     onChangeConfig({
       ...config,
       players: nextPlayers,
@@ -777,28 +783,34 @@ export function SetupScreen({
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {filteredCategories.map((category) => {
-              const wordCount = getWordsForDifficulty(category, config.difficulty).length;
-              const isEmpty = category.words.length === 0;
-              const isSelected =
-                !isEmpty &&
-                (config.randomCategoryMode || config.selectedCategoryIds.includes(category.id));
+          {filteredCategories.length === 0 ? (
+            <div className="p-4 rounded-[16px] bg-white/[0.03] border border-white/[0.07] text-center text-xs text-[#989AA3]">
+              No categories match &ldquo;{categoryFilter.trim()}&rdquo;.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {filteredCategories.map((category) => {
+                const wordCount = getWordsForDifficulty(category, config.difficulty).length;
+                const isEmpty = category.words.length === 0;
+                const isSelected =
+                  !isEmpty &&
+                  (config.randomCategoryMode || config.selectedCategoryIds.includes(category.id));
 
-              return (
-                <CategoryCard
-                  key={category.id}
-                  name={category.name}
-                  icon={category.icon}
-                  subtitle={isEmpty ? 'No words yet' : `${wordCount} words`}
-                  isCustom={category.isCustom}
-                  selected={isSelected}
-                  disabled={isEmpty}
-                  onClick={() => handleToggleCategory(category.id)}
-                />
-              );
-            })}
-          </div>
+                return (
+                  <CategoryCard
+                    key={category.id}
+                    name={category.name}
+                    icon={category.icon}
+                    subtitle={isEmpty ? 'No words yet' : `${wordCount} words`}
+                    isCustom={category.isCustom}
+                    selected={isSelected}
+                    disabled={isEmpty}
+                    onClick={() => handleToggleCategory(category.id)}
+                  />
+                );
+              })}
+            </div>
+          )}
 
           {selectedPlayableCount === 0 && (
             <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-[12px] bg-[#FF453A]/10 border border-[#FF453A]/25 text-xs text-[#FF6961]">

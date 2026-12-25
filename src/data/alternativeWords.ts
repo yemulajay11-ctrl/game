@@ -54,8 +54,8 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     ],
     // Contemporary Bollywood leading heroes
     ['Ranbir Kapoor', 'Ranveer Singh', 'Hrithik Roshan', 'Vicky Kaushal', 'Kartik Aaryan', 'Shahid Kapoor'],
-    // Pan-India & South cinema icons
-    ['Rajinikanth', 'Allu Arjun', 'Prabhas'],
+    // Pan-India & regional cinema superstars (paired with easy/medium box-office icons)
+    ['Rajinikanth', 'Allu Arjun', 'Prabhas', 'Amitabh Bachchan', 'Shah Rukh Khan'],
     // Leading Bollywood actresses
     [
       'Deepika Padukone',
@@ -67,16 +67,17 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Anushka Sharma',
       'Kriti Sanon',
       'Madhuri Dixit',
+      'Vidya Balan',
     ],
     // Critically acclaimed / indie stars
-    ['Vidya Balan', 'Tabu', 'Konkona Sen Sharma', 'Alia Bhatt', 'Deepika Padukone'],
-    // Filmmakers & directors
-    ['Karan Johar', 'Sanjay Leela Bhansali', 'Zoya Akhtar', 'S.S. Rajamouli', 'Imtiaz Ali'],
+    ['Vidya Balan', 'Tabu', 'Konkona Sen Sharma', 'Alia Bhatt', 'Deepika Padukone', 'Madhuri Dixit'],
+    // Filmmakers & iconic producers/creators
+    ['Karan Johar', 'Sanjay Leela Bhansali', 'Zoya Akhtar', 'S.S. Rajamouli', 'Imtiaz Ali', 'Shah Rukh Khan', 'Aamir Khan'],
   ],
 
   'indian-cricketers': [
     // Modern white-ball & Test batting stars
-    ['Virat Kohli', 'Rohit Sharma', 'Shikhar Dhawan', 'KL Rahul', 'Shubman Gill', 'Suryakumar Yadav'],
+    ['Virat Kohli', 'Rohit Sharma', 'Shikhar Dhawan', 'KL Rahul', 'Shubman Gill', 'Suryakumar Yadav', 'Smriti Mandhana'],
     // Wicketkeeper-batters & finishers
     ['MS Dhoni', 'Rishabh Pant', 'KL Rahul', 'Sanju Samson', 'Suresh Raina'],
     // Batting legends across eras
@@ -91,7 +92,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Ajinkya Rahane',
     ],
     // Fast bowlers
-    ['Jasprit Bumrah', 'Zaheer Khan', 'Mohammed Shami', 'Kapil Dev', 'Javagal Srinath'],
+    ['Jasprit Bumrah', 'Zaheer Khan', 'Mohammed Shami', 'Kapil Dev', 'Javagal Srinath', 'Hardik Pandya'],
     // Spinners
     ['Anil Kumble', 'Harbhajan Singh', 'Ravichandran Ashwin', 'Yuzvendra Chahal', 'Ravindra Jadeja'],
     // All-rounders
@@ -118,6 +119,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Poha',
       'Dhokla',
       'Khakhra',
+      'Misal Pav',
     ],
     // Mithai & festive desserts
     [
@@ -141,13 +143,13 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     // Rapidly growing urban & industrial centers
     ['Pune', 'Ahmedabad', 'Chandigarh', 'Lucknow', 'Surat', 'Indore', 'Bhopal', 'Nagpur', 'Bhubaneswar'],
     // Royal & architectural heritage cities
-    ['Jaipur', 'Udaipur', 'Agra', 'Jodhpur', 'Mysuru', 'Madurai'],
+    ['Jaipur', 'Udaipur', 'Agra', 'Jodhpur', 'Mysuru', 'Madurai', 'Varanasi'],
     // Sacred & temple towns
-    ['Varanasi', 'Amritsar', 'Rishikesh', 'Madurai'],
+    ['Varanasi', 'Amritsar', 'Rishikesh', 'Madurai', 'Udaipur'],
     // Coastal & beach destinations
     ['Goa', 'Kochi', 'Pondicherry', 'Chennai', 'Mumbai'],
     // Mountains, hill stations & Northeast hubs
-    ['Shimla', 'Manali', 'Darjeeling', 'Shillong', 'Gangtok', 'Guwahati', 'Leh'],
+    ['Shimla', 'Manali', 'Darjeeling', 'Shillong', 'Gangtok', 'Guwahati', 'Leh', 'Udaipur'],
   ],
 
   'indian-memes': [
@@ -188,6 +190,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Ye Bik Gayi Hai Gormint',
       'Bolna Aunty Aau Kya',
       'Aap Chronology Samajhiye',
+      'Gajab Bezzati Hai',
     ],
     // Viral creators & meme personalities
     ['Hindustani Bhau', 'Puneet Superstar', 'Chaiwala Dolly', 'Jethalal', 'Babu Bhaiya'],
@@ -219,14 +222,14 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Boogie Woogie',
       'Takeshis Castle Hindi',
     ],
-    // Crime, suspense & horror shows
-    ['C.I.D.', 'Crime Patrol', 'Aahat'],
-    // Epics & classic Doordarshan anthology
-    ['Ramayan', 'Mahabharat', 'Malgudi Days'],
+    // Crime, suspense, horror & action classics
+    ['C.I.D.', 'Crime Patrol', 'Aahat', 'Bigg Boss'],
+    // Epics & classic Doordarshan nostalgia
+    ['Ramayan', 'Mahabharat', 'Malgudi Days', 'Shaktimaan', 'Dekh Bhai Dekh'],
     // Iconic daily family soaps
     ['Kyunki Saas Bhi Kabhi Bahu Thi', 'Kasautii Zindagii Kay', 'Saath Nibhaana Saathiya'],
     // 90s/2000s kids fantasy & superhero TV
-    ['Shaktimaan', 'Shakalaka Boom Boom', 'Son Pari', 'Shararat'],
+    ['Shaktimaan', 'Shakalaka Boom Boom', 'Son Pari', 'Shararat', 'Ramayan'],
   ],
 
   'indian-brands': [
@@ -240,8 +243,8 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     ['Tata', 'Reliance Jio', 'Airtel', 'Mahindra', 'Bajaj', 'Asian Paints'],
     // Automobiles & two-wheelers
     ['Royal Enfield', 'Maruti Suzuki', 'Mahindra', 'Bajaj', 'Tata'],
-    // Home, fashion & personal care
-    ['Fevicol', 'Tanishq', 'Asian Paints', 'Fabindia', 'Boroline', 'Nirma', 'Dabur', 'Patanjali'],
+    // Home, fashion, adhesive & personal care
+    ['Fevicol', 'Tanishq', 'Asian Paints', 'Fabindia', 'Boroline', 'Nirma', 'Dabur', 'Patanjali', 'Tata'],
   ],
 
   'indian-web-series': [
@@ -281,8 +284,8 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Tripling',
       'Hostel Daze',
     ],
-    // Urban romance, glamour & musical dramas
-    ['Made in Heaven', 'Bandish Bandits', 'Mismatched', 'Four More Shots Please', 'Jubilee'],
+    // Urban romance, lifestyle & period dramas
+    ['Made in Heaven', 'Bandish Bandits', 'Mismatched', 'Four More Shots Please', 'Jubilee', 'Gullak', 'Kota Factory'],
   ],
 
   'indian-songs-singers': [
@@ -292,11 +295,11 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     ['Shreya Ghoshal', 'Sunidhi Chauhan', 'Lata Mangeshkar', 'Alka Yagnik', 'Neha Kakkar', 'Asha Bhosle'],
     // Golden era legends
     ['Lata Mangeshkar', 'Kishore Kumar', 'Mohammed Rafi', 'Asha Bhosle', 'Udit Narayan', 'Alka Yagnik'],
-    // Composers & producers
-    ['A.R. Rahman', 'Pritam', 'Vishal-Shekhar', 'Amit Trivedi', 'Shankar Mahadevan', 'Nucleya'],
+    // Composers, producers & musical maestros
+    ['A.R. Rahman', 'Pritam', 'Vishal-Shekhar', 'Amit Trivedi', 'Shankar Mahadevan', 'Nucleya', 'Sonu Nigam', 'Arijit Singh'],
     // Punjabi, hip-hop & indie artists
     ['Diljit Dosanjh', 'Badshah', 'Yo Yo Honey Singh', 'AP Dhillon', 'Karan Aujla', 'Prateek Kuhad', 'Divine', 'Nucleya'],
-    // Iconic songs
+    // Iconic Bollywood songs
     ['Chaiyya Chaiyya', 'Jai Ho', 'Tum Hi Ho', 'Naatu Naatu', 'Kesariya', 'Kajra Re', 'Kal Ho Naa Ho', 'Kun Faya Kun'],
   ],
 
@@ -315,7 +318,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Subhas Chandra Bose',
       'Pranab Mukherjee',
     ],
-    // National leaders & Union ministers
+    // National leaders, MPs & Union ministers
     [
       'Narendra Modi',
       'Rahul Gandhi',
@@ -326,8 +329,9 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'S. Jaishankar',
       'Nirmala Sitharaman',
       'Asaduddin Owaisi',
+      'Lalu Prasad Yadav',
     ],
-    // Chief Ministers & state leaders
+    // Chief Ministers & regional leaders
     [
       'Arvind Kejriwal',
       'Mamata Banerjee',
@@ -341,6 +345,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Naveen Patnaik',
       'Mayawati',
       'Lalu Prasad Yadav',
+      'Asaduddin Owaisi',
     ],
   ],
 
@@ -349,8 +354,8 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     ['Diwali', 'Holi', 'Eid', 'Navratri', 'Ganesh Chaturthi', 'Dussehra', 'Janmashtami', 'Durga Puja', 'Republic Day'],
     // Harvest & solar/lunar New Years
     ['Onam', 'Pongal', 'Makar Sankranti', 'Baisakhi', 'Lohri', 'Bihu', 'Gudi Padwa', 'Ugadi', 'Basant Panchami'],
-    // Family bonds, fasts & devotional nights
-    ['Raksha Bandhan', 'Karva Chauth', 'Teej', 'Chhath Puja', 'Maha Shivratri', 'Ram Navami', 'Hanuman Jayanti'],
+    // Family bonds, fasts & cultural traditions
+    ['Raksha Bandhan', 'Karva Chauth', 'Teej', 'Chhath Puja', 'Maha Shivratri', 'Ram Navami', 'Hanuman Jayanti', 'Pushkar Fair'],
     // Spiritual congregations & cultural fairs
     ['Guru Nanak Jayanti', 'Kumbh Mela', 'Buddha Purnima', 'Mahavir Jayanti', 'Hornbill Festival', 'Pushkar Fair', 'Thrissur Pooram'],
   ],
@@ -386,6 +391,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Lord Rama',
       'Indra',
       'Narada Muni',
+      'Bheema',
     ],
     // Sacred mounts, weapons & cosmic events
     ['Garuda', 'Nandi', 'Sudarshan Chakra', 'Pushpaka Vimana', 'Samudra Manthan'],
@@ -408,16 +414,16 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Kenny Sebastian',
     ],
     // Lifestyle, fashion & pop creators
-    ['Prajakta Koli', 'Kusha Kapila', 'Komal Pandey', 'Dolly Singh', 'Orry'],
+    ['Prajakta Koli', 'Kusha Kapila', 'Komal Pandey', 'Dolly Singh', 'Orry', 'Kenny Sebastian', 'Vir Das'],
     // Podcasters, explainers & motivational speakers
-    ['Ranveer Allahbadia', 'Dhruv Rathee', 'Ankur Warikoo', 'Raj Shamani', 'Sandeep Maheshwari'],
+    ['Ranveer Allahbadia', 'Dhruv Rathee', 'Ankur Warikoo', 'Raj Shamani', 'Sandeep Maheshwari', 'Tanmay Bhat', 'Samay Raina'],
     // Tech, gaming & daily vloggers
     ['Technical Guruji', 'Sourav Joshi', 'Mythpat', 'Techno Gamerz', 'Flying Beast'],
   ],
 
   'indian-actors-characters': [
-    // Iconic villains
-    ['Gabbar Singh', 'Mogambo', 'Crime Master Gogo', 'Kaleen Bhaiya', 'Hathoda Tyagi', 'Kattappa'],
+    // Iconic villains & crime bosses
+    ['Gabbar Singh', 'Mogambo', 'Crime Master Gogo', 'Kaleen Bhaiya', 'Hathoda Tyagi', 'Kattappa', 'Bhiku Mhatre', 'Sardar Khan'],
     // Cult comedy characters
     [
       'Baburao Ganpatrao Apte',
@@ -444,9 +450,10 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Shrikant Tiwari',
       'Bhiku Mhatre',
       'Sardar Khan',
+      'Kaleen Bhaiya',
     ],
     // Classic comics & folk wits
-    ['Chacha Chaudhary', 'Tenali Rama', 'Birbal', 'Suppandi'],
+    ['Chacha Chaudhary', 'Tenali Rama', 'Birbal', 'Suppandi', 'Kattappa'],
   ],
 
   'indian-sports': [
@@ -457,11 +464,11 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     // Track, shooting, weightlifting & boxing Olympians
     ['Neeraj Chopra', 'Mary Kom', 'Abhinav Bindra', 'Mirabai Chanu', 'Manu Bhaker', 'Milkha Singh', 'P.T. Usha'],
     // Wrestling icons
-    ['Bajrang Punia', 'Vinesh Phogat', 'Sushil Kumar', 'Wrestling'],
+    ['Bajrang Punia', 'Vinesh Phogat', 'Sushil Kumar', 'Wrestling', 'Dhyan Chand'],
     // Chess grandmasters
     ['Viswanathan Anand', 'D Gukesh', 'R Praggnanandhaa', 'Chess'],
-    // Football & hockey legends
-    ['Sunil Chhetri', 'Dhyan Chand', 'Hockey'],
+    // Football, hockey legends & league stars
+    ['Sunil Chhetri', 'Dhyan Chand', 'Hockey', 'Pro Kabaddi League', 'Sushil Kumar'],
   ],
 
   'indian-culture': [
@@ -470,9 +477,9 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     // Traditional attire & accessories
     ['Saree', 'Kurta Pyjama', 'Bindi', 'Banarasi Silk', 'Pagdi (Turban)', 'Kolhapuri Chappal', 'Chikankari', 'Kanjeevaram Saree'],
     // Classical dance & instruments
-    ['Bharatanatyam', 'Kathak', 'Tabla', 'Sitar', 'Kuchipudi', 'Kathakali', 'Odissi'],
+    ['Bharatanatyam', 'Kathak', 'Tabla', 'Sitar', 'Kuchipudi', 'Kathakali', 'Odissi', 'Kathputli'],
     // Wellness, etiquette & folk arts
-    ['Yoga', 'Namaste', 'Ayurveda', 'Madhubani Painting', 'Warli Art', 'Kathputli', 'Atithi Devo Bhava', 'Rangoli'],
+    ['Yoga', 'Namaste', 'Ayurveda', 'Madhubani Painting', 'Warli Art', 'Kathputli', 'Atithi Devo Bhava', 'Rangoli', 'Kuchipudi'],
   ],
 
   'indian-everyday-objects': [
@@ -490,6 +497,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Mixie (Mixer Grinder)',
       'Surahi',
       'Katora',
+      'Paan Daan',
     ],
     // Home fixtures & appliances
     [
@@ -506,7 +514,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
     // Pooja, balms & home habits
     ['Agarbatti', 'Diya', 'Odomos', 'Vicks VapoRub', 'Boroplus', 'Paan Daan', 'Jhadu (Broom)'],
     // Commute, school & footwear
-    ['Auto Rickshaw', 'Chappal', 'School Bag', 'Cycle Bell', 'Hawai Chappal', 'Cello Tape'],
+    ['Auto Rickshaw', 'Chappal', 'School Bag', 'Cycle Bell', 'Hawai Chappal', 'Cello Tape', 'Jhadu (Broom)'],
   ],
 
   'indian-places-landmarks': [
@@ -524,6 +532,7 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Statue of Unity',
       'Amer Fort',
       'Mehrangarh Fort',
+      'Golden Temple',
     ],
     // Sacred shrines & rock-cut wonders
     [
@@ -537,6 +546,8 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Khajuraho',
       'Sanchi Stupa',
       'Elephanta Caves',
+      'Taj Mahal',
+      'Mysore Palace',
     ],
     // Coasts, lakes, bridges & scenic wonders
     [
@@ -550,8 +561,8 @@ export const SAME_CATEGORY_CLUSTERS: Record<string, ReadonlyArray<readonly strin
       'Lonar Crater',
       'Kanyakumari',
     ],
-    // Wildlife reserves
-    ['Bandhavgarh', 'Jim Corbett Park', 'Kaziranga'],
+    // Wildlife reserves & natural parks
+    ['Bandhavgarh', 'Jim Corbett Park', 'Kaziranga', 'Lonar Crater', 'Kanyakumari'],
   ],
 };
 
@@ -584,7 +595,8 @@ export function pickSameCategoryAlternativeWord(
   category: Category,
   secretWord: WordEntry,
   difficulty: Difficulty,
-  recentAlternatives: string[] = []
+  recentAlternatives: string[] = [],
+  rng: () => number = Math.random
 ): { alternativeWord: WordEntry | null; updatedRecentAlternatives: string[] } {
   const allOtherEntries = category.words.filter((w) => !isSameWordEntry(w, secretWord));
   if (allOtherEntries.length === 0) {
@@ -656,7 +668,7 @@ export function pickSameCategoryAlternativeWord(
     if (bucket.length === 0) continue;
     const fresh = bucket.filter((w) => !recentSet.has(w.word.trim().toLowerCase()));
     if (fresh.length > 0) {
-      selected = fresh[Math.floor(Math.random() * fresh.length)];
+      selected = fresh[Math.floor(rng() * fresh.length)];
       usedFreshPool = true;
       break;
     }
@@ -666,7 +678,7 @@ export function pickSameCategoryAlternativeWord(
   if (!selected) {
     for (const bucket of candidateBuckets) {
       if (bucket.length > 0) {
-        selected = bucket[Math.floor(Math.random() * bucket.length)];
+        selected = bucket[Math.floor(rng() * bucket.length)];
         break;
       }
     }
