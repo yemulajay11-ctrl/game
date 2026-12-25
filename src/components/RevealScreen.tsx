@@ -50,8 +50,16 @@ export function RevealScreen({
           .map((a) => a.playerName)
       : [];
 
-  const isTeamAwareImposter =
+  const isBlindAlternativeImposter =
     Boolean(currentPlayer?.isImposter) &&
+    imposterClueType === 'same_category_word' &&
+    !imposterKnowsClue &&
+    Boolean(imposterClueWord);
+
+  const showImposterCard = Boolean(currentPlayer?.isImposter) && !isBlindAlternativeImposter;
+
+  const isTeamAwareImposter =
+    showImposterCard &&
     totalImposters >= 2 &&
     impostersKnowEachOther &&
     fellowImposterNames.length > 0;
@@ -79,7 +87,7 @@ export function RevealScreen({
   const triggerReveal = () => {
     stopHold();
     setStage('revealed');
-    if (currentPlayer?.isImposter) {
+    if (showImposterCard) {
       triggerHaptic('warning');
       soundEngine.play('imposter', 0.8);
     } else {
@@ -148,7 +156,7 @@ export function RevealScreen({
         <div
           className={`w-72 h-72 rounded-full blur-3xl transition-colors duration-500 ${
             stage === 'revealed'
-              ? currentPlayer.isImposter
+              ? showImposterCard
                 ? 'bg-[#FF453A]/[0.08]'
                 : 'bg-[#DEC492]/[0.08]'
               : 'bg-[#B8AFDF]/[0.04]'
@@ -298,11 +306,11 @@ export function RevealScreen({
               transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             >
               <GlassCard
-                variant={currentPlayer.isImposter ? 'danger' : 'champagne'}
+                variant={showImposterCard ? 'danger' : 'champagne'}
                 padding="lg"
                 className="text-center space-y-5 rounded-[28px]"
               >
-                {currentPlayer.isImposter ? (
+                {showImposterCard ? (
                   <>
                     <div className="w-16 h-16 mx-auto rounded-[18px] bg-[#FF453A]/16 border border-[#FF453A]/30 text-[#FF6961] flex items-center justify-center">
                       {isTeamAwareImposter ? (
@@ -423,7 +431,7 @@ export function RevealScreen({
                         Your Secret Word
                       </span>
                       <h2 className="font-display-title text-3xl sm:text-5xl font-bold text-[#F5F5F7] break-words leading-[1.12]">
-                        {secretWord}
+                        {isBlindAlternativeImposter ? imposterClueWord : secretWord}
                       </h2>
                     </div>
 

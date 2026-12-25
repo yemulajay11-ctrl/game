@@ -608,7 +608,7 @@ export function SetupScreen({
               {config.imposterClueType === 'same_category_word'
                 ? config.imposterKnowsClue
                   ? 'ON — Displays "Your alternative word: [Word]" on their card.'
-                  : 'OFF — Displays only "[Word]" without an explanation.'
+                  : 'OFF — Hides imposter role and shows "[Word]" like a normal secret word.'
                 : config.imposterClueType === 'category'
                 ? 'Category Hint keeps the existing category presentation.'
                 : 'Has no effect in No Hint mode.'}
