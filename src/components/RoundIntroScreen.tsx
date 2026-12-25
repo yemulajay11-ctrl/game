@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Lock, ShieldCheck, Users, Vote } from 'lucide-react';
-import type { Category, Difficulty, VotingMode } from '../types/game';
+import type { Category, Difficulty, ImposterClueType, VotingMode } from '../types/game';
 import { soundEngine } from '../utils/sound';
 import { CategoryIcon } from './CategoryIcon';
 import { Button } from './ui/Button';
@@ -13,6 +13,7 @@ interface RoundIntroScreenProps {
   imposterCount: number;
   votingMode: VotingMode;
   difficulty: Difficulty;
+  imposterClueType?: ImposterClueType;
   onBeginReveal: () => void;
 }
 
@@ -23,8 +24,11 @@ export function RoundIntroScreen({
   imposterCount,
   votingMode,
   difficulty,
+  imposterClueType = 'category',
   onBeginReveal,
 }: RoundIntroScreenProps) {
+  const showCategoryPublicly = imposterClueType === 'category';
+
   return (
     <div className="flex-1 flex flex-col justify-between px-4 sm:px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-xl mx-auto w-full space-y-5">
       <div className="text-center space-y-1">
@@ -42,13 +46,31 @@ export function RoundIntroScreen({
       >
         <GlassCard variant="champagne" padding="lg" className="text-center space-y-5">
           <div className="w-16 h-16 mx-auto rounded-[18px] bg-[#DEC492]/15 border border-[#DEC492]/30 text-[#DEC492] flex items-center justify-center">
-            <CategoryIcon name={category.icon} className="w-8 h-8 stroke-[1.75]" />
+            {showCategoryPublicly ? (
+              <CategoryIcon name={category.icon} className="w-8 h-8 stroke-[1.75]" />
+            ) : (
+              <Lock className="w-8 h-8 stroke-[1.75]" />
+            )}
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-[#DEC492]">This Round&apos;s Category</span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">{category.name}</h2>
-            <p className="text-xs sm:text-sm text-[#989AA3]">{category.description}</p>
+            <span className="text-xs font-medium text-[#DEC492]">
+              {showCategoryPublicly ? "This Round's Category" : 'Imposter Clue Mode'}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">
+              {showCategoryPublicly
+                ? category.name
+                : imposterClueType === 'related_word'
+                ? 'Related Word Mode'
+                : 'No Hint Mode'}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#989AA3]">
+              {showCategoryPublicly
+                ? category.description
+                : imposterClueType === 'related_word'
+                ? 'Category stays hidden from imposters — each imposter sees a connected word instead.'
+                : 'Category stays hidden from imposters — they must deduce the word from discussion.'}
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 pt-1 text-xs">

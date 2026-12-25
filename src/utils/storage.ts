@@ -25,6 +25,8 @@ export const DEFAULT_CONFIG: GameConfig = {
   players: DEFAULT_PLAYERS,
   imposterCount: 1,
   impostersKnowEachOther: true,
+  imposterClueType: 'category',
+  imposterKnowsClue: true,
   selectedCategoryIds: BUILTIN_CATEGORIES.map((c) => c.id),
   randomCategoryMode: false,
   difficulty: 'easy',
@@ -92,6 +94,14 @@ export function loadConfig(allCategoryIds: string[]): GameConfig {
       typeof stored.impostersKnowEachOther === 'boolean'
         ? stored.impostersKnowEachOther
         : true,
+    imposterClueType:
+      stored.imposterClueType === 'category' ||
+      stored.imposterClueType === 'related_word' ||
+      stored.imposterClueType === 'none'
+        ? stored.imposterClueType
+        : 'category',
+    imposterKnowsClue:
+      typeof stored.imposterKnowsClue === 'boolean' ? stored.imposterKnowsClue : true,
     selectedCategoryIds: validCategoryIds.length > 0 ? validCategoryIds : allCategoryIds,
     randomCategoryMode: Boolean(stored.randomCategoryMode),
     difficulty:

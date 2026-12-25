@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Eye, ShieldAlert } from 'lucide-react';
-import type { RoundAssignment } from '../types/game';
+import type { ImposterClueType, RoundAssignment } from '../types/game';
 import { triggerHaptic } from '../utils/haptics';
 import { soundEngine } from '../utils/sound';
 import { Button } from './ui/Button';
@@ -11,6 +11,7 @@ interface VotingScreenProps {
   imposterCount: number;
   categoryName: string;
   singleSuspectOnly?: boolean;
+  imposterClueType?: ImposterClueType;
   onSubmitVotes: (votedPlayerIds: string[]) => void;
   onBackToDiscussion: () => void;
 }
@@ -20,6 +21,7 @@ export function VotingScreen({
   imposterCount,
   categoryName,
   singleSuspectOnly = false,
+  imposterClueType = 'category',
   onSubmitVotes,
   onBackToDiscussion,
 }: VotingScreenProps) {
@@ -52,7 +54,9 @@ export function VotingScreen({
       <div className="space-y-1.5 text-center">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[10px] bg-[#FF453A]/15 text-[#FF6961] text-xs font-medium">
           <ShieldAlert className="w-3.5 h-3.5 stroke-[1.75]" />
-          Group Accusation · {categoryName}
+          {imposterClueType === 'category'
+            ? `Group Accusation · ${categoryName}`
+            : 'Group Accusation'}
         </span>
 
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">

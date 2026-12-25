@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Hand, Lock, ShieldCheck, Smartphone, Sparkles, Users } from 'lucide-react';
-import type { RevealMode, RoundAssignment } from '../types/game';
+import type { ImposterClueType, RevealMode, RoundAssignment } from '../types/game';
 import { triggerHaptic } from '../utils/haptics';
 import { soundEngine } from '../utils/sound';
 import { Button } from './ui/Button';
@@ -14,6 +14,9 @@ interface RevealScreenProps {
   secretWord: string;
   revealMode: RevealMode;
   impostersKnowEachOther: boolean;
+  imposterClueType: ImposterClueType;
+  imposterKnowsClue: boolean;
+  imposterClueWord: string | null;
   onComplete: () => void;
 }
 
@@ -25,6 +28,9 @@ export function RevealScreen({
   secretWord,
   revealMode,
   impostersKnowEachOther,
+  imposterClueType,
+  imposterKnowsClue,
+  imposterClueWord,
   onComplete,
 }: RevealScreenProps) {
   const [playerIndex, setPlayerIndex] = useState(0);
@@ -306,10 +312,44 @@ export function RevealScreen({
                       </h2>
                     </div>
 
-                    <div className="p-4 rounded-[18px] bg-[#101114]/65 border border-white/[0.08] space-y-1">
-                      <div className="text-xs text-[#989AA3]">Category</div>
-                      <div className="text-lg font-semibold text-[#F5F5F7]">{categoryName}</div>
-                    </div>
+                    {imposterClueType === 'category' && (
+                      <div className="p-4 rounded-[18px] bg-[#101114]/65 border border-white/[0.08] space-y-1">
+                        <div className="text-xs text-[#989AA3]">Category</div>
+                        <div className="text-lg font-semibold text-[#F5F5F7]">{categoryName}</div>
+                      </div>
+                    )}
+
+                    {imposterClueType === 'related_word' && imposterClueWord && (
+                      <div
+                        id="reveal-imposter-clue-box"
+                        className={`p-4 rounded-[18px] bg-[#101114]/65 border ${
+                          imposterKnowsClue
+                            ? 'border-[#DEC492]/28 space-y-1.5'
+                            : 'border-white/[0.08]'
+                        }`}
+                      >
+                        {imposterKnowsClue && (
+                          <div className="text-xs font-medium text-[#DEC492]">
+                            Your related clue
+                          </div>
+                        )}
+                        <div className="font-display-title text-2xl sm:text-3xl font-bold text-[#F5F5F7] break-words">
+                          {imposterClueWord}
+                        </div>
+                      </div>
+                    )}
+
+                    {imposterClueType === 'none' && (
+                      <div
+                        id="reveal-imposter-no-hint-box"
+                        className="p-4 rounded-[18px] bg-[#101114]/65 border border-white/[0.08] space-y-1"
+                      >
+                        <div className="text-sm font-semibold text-[#F5F5F7]">No Hint</div>
+                        <p className="text-xs text-[#989AA3]">
+                          Listen closely and deduce the secret word.
+                        </p>
+                      </div>
+                    )}
 
                     {isTeamAwareImposter ? (
                       <div className="p-4 rounded-[18px] bg-[#FF453A]/10 border border-[#FF453A]/25 space-y-2.5">

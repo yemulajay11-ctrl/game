@@ -134,8 +134,17 @@ export function ResultsScreen({
                   .join(' & ')}
               </h1>
               <p className="text-xs sm:text-sm text-[#F5F5F7]/85 max-w-md mx-auto leading-relaxed">
-                The group spotted you. You have <strong>one final chance</strong> to guess the
-                secret word in <strong>{round.category.name}</strong> and steal the win.
+                {round.imposterClueType === 'category' ? (
+                  <>
+                    The group spotted you. You have <strong>one final chance</strong> to guess the
+                    secret word in <strong>{round.category.name}</strong> and steal the win.
+                  </>
+                ) : (
+                  <>
+                    The group spotted you. You have <strong>one final chance</strong> to guess the
+                    secret word and steal the win.
+                  </>
+                )}
               </p>
             </div>
 

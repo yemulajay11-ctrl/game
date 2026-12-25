@@ -8,6 +8,8 @@ export type GameMode = 'quick' | 'continuous';
 
 export type VotingMode = 'group' | 'individual';
 
+export type ImposterClueType = 'category' | 'related_word' | 'none';
+
 export interface WordEntry {
   id: string;
   word: string;
@@ -63,6 +65,8 @@ export interface GameConfig {
   players: Player[];
   imposterCount: number;
   impostersKnowEachOther: boolean;
+  imposterClueType: ImposterClueType;
+  imposterKnowsClue: boolean;
   selectedCategoryIds: string[];
   randomCategoryMode: boolean;
   difficulty: Difficulty;
@@ -93,6 +97,9 @@ export interface ActiveRound {
   secretWord: WordEntry;
   assignments: RoundAssignment[];
   impostersKnowEachOther: boolean;
+  imposterClueType: ImposterClueType;
+  imposterKnowsClue: boolean;
+  imposterClueWord: string | null;
   startingPlayerName: string;
   votedPlayerIds: string[];
   imposterGuessAttempt: string | null;

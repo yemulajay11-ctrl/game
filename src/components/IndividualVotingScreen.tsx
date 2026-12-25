@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, ShieldCheck, Smartphone, Vote } from 'lucide-react';
-import type { RoundAssignment } from '../types/game';
+import type { ImposterClueType, RoundAssignment } from '../types/game';
 import { triggerHaptic } from '../utils/haptics';
 import { soundEngine } from '../utils/sound';
 import { Button } from './ui/Button';
@@ -12,6 +12,7 @@ import { PlayerCard } from './ui/PlayerCard';
 interface IndividualVotingScreenProps {
   assignments: RoundAssignment[];
   categoryName: string;
+  imposterClueType?: ImposterClueType;
   onCompleteVoting: (votes: Record<string, string>) => void;
   onBackToDiscussion: () => void;
   onNotify?: (msg: string) => void;
@@ -22,6 +23,7 @@ type VoteStage = 'handoff' | 'ballot' | 'clearing';
 export function IndividualVotingScreen({
   assignments,
   categoryName,
+  imposterClueType = 'category',
   onCompleteVoting,
   onBackToDiscussion,
   onNotify,
@@ -153,7 +155,9 @@ export function IndividualVotingScreen({
               <GlassCard variant="lavender" padding="md" className="space-y-5">
                 <div className="text-center space-y-1">
                   <span className="text-xs font-medium text-[#B8AFDF]">
-                    {currentVoter.playerName}&apos;s Ballot · {categoryName}
+                    {imposterClueType === 'category'
+                      ? `${currentVoter.playerName}'s Ballot · ${categoryName}`
+                      : `${currentVoter.playerName}'s Ballot`}
                   </span>
                   <h2 className="text-xl font-bold text-[#F5F5F7]">Who do you suspect?</h2>
                   <p className="text-xs text-[#989AA3]">

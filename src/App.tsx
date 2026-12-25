@@ -91,6 +91,7 @@ export function App() {
   // Sensitive round roles & secret words stay strictly in React memory (never persisted)
   const [activeRound, setActiveRound] = useState<ActiveRound | null>(null);
   const [recentWordIds, setRecentWordIds] = useState<string[]>([]);
+  const [recentClues, setRecentClues] = useState<string[]>([]);
   const [lastWordId, setLastWordId] = useState<string | null>(null);
   const [lastCategoryName, setLastCategoryName] = useState<string | null>(null);
   const [lastWinner, setLastWinner] = useState<'citizens' | 'imposters' | null>(null);
@@ -204,12 +205,14 @@ export function App() {
         sourceConfig,
         nextRoundNumber,
         recentWordIds,
-        lastWordId
+        lastWordId,
+        recentClues
       );
       if (!result) return;
 
       setActiveRound(result.round);
       setRecentWordIds(result.updatedRecentWordIds);
+      setRecentClues(result.updatedRecentClues);
       setLastWordId(result.round.secretWord.id);
       const nextPhase: GamePhase = modeOverride === 'continuous' ? 'round-intro' : 'reveal';
       setResumePhase(nextPhase);
@@ -220,6 +223,7 @@ export function App() {
       config,
       gameMode,
       lastWordId,
+      recentClues,
       recentWordIds,
       sessionStats.roundsPlayed,
       tournament.roundsCompleted,
@@ -446,6 +450,7 @@ export function App() {
   const handleResetSession = () => {
     setSessionStats({ roundsPlayed: 0, citizenWins: 0, imposterWins: 0 });
     setRecentWordIds([]);
+    setRecentClues([]);
     setLastWordId(null);
     setLastCategoryName(null);
     setLastWinner(null);
@@ -464,6 +469,7 @@ export function App() {
     setGameMode('quick');
     setSessionStats({ roundsPlayed: 0, citizenWins: 0, imposterWins: 0 });
     setRecentWordIds([]);
+    setRecentClues([]);
     setLastWordId(null);
     setLastCategoryName(null);
     setLastWinner(null);
@@ -710,6 +716,7 @@ export function App() {
                   imposterCount={activeRound.assignments.filter((a) => a.isImposter).length}
                   votingMode={tournament.votingMode}
                   difficulty={config.difficulty}
+                  imposterClueType={activeRound.imposterClueType}
                   onBeginReveal={() => navigatePhase('reveal')}
                 />
               </motion.div>
@@ -730,6 +737,9 @@ export function App() {
                   secretWord={activeRound.secretWord.word}
                   revealMode={settings.revealMode}
                   impostersKnowEachOther={activeRound.impostersKnowEachOther}
+                  imposterClueType={activeRound.imposterClueType}
+                  imposterKnowsClue={activeRound.imposterKnowsClue}
+                  imposterClueWord={activeRound.imposterClueWord}
                   onComplete={() => navigatePhase('discussion')}
                 />
               </motion.div>
@@ -753,6 +763,7 @@ export function App() {
                   initialTimer={config.timerDuration}
                   startingPlayerName={activeRound.startingPlayerName}
                   playerNames={activeRound.assignments.map((a) => a.playerName)}
+                  imposterClueType={activeRound.imposterClueType}
                   onStartVoting={() => {
                     if (gameMode === 'continuous' && tournament.votingMode === 'individual') {
                       navigatePhase('individual-voting');
@@ -778,6 +789,7 @@ export function App() {
                   imposterCount={activeRound.assignments.filter((a) => a.isImposter).length}
                   categoryName={activeRound.category.name}
                   singleSuspectOnly={gameMode === 'continuous'}
+                  imposterClueType={activeRound.imposterClueType}
                   onSubmitVotes={handleSubmitGroupVotes}
                   onBackToDiscussion={() => navigatePhase('discussion')}
                 />
@@ -796,6 +808,7 @@ export function App() {
                 <IndividualVotingScreen
                   assignments={activeRound.assignments}
                   categoryName={activeRound.category.name}
+                  imposterClueType={activeRound.imposterClueType}
                   onCompleteVoting={handleCompleteIndividualVoting}
                   onBackToDiscussion={() => navigatePhase('discussion')}
                   onNotify={(msg) => showToast(msg, 'neutral')}

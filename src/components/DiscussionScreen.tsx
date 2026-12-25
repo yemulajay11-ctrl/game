@@ -9,7 +9,7 @@ import {
   Users,
   Vote,
 } from 'lucide-react';
-import type { Difficulty, TimerDuration } from '../types/game';
+import type { Difficulty, ImposterClueType, TimerDuration } from '../types/game';
 import { triggerHaptic } from '../utils/haptics';
 import { soundEngine } from '../utils/sound';
 import { CategoryIcon } from './CategoryIcon';
@@ -26,6 +26,7 @@ interface DiscussionScreenProps {
   initialTimer: TimerDuration;
   startingPlayerName: string;
   playerNames: string[];
+  imposterClueType?: ImposterClueType;
   onStartVoting: () => void;
 }
 
@@ -38,6 +39,7 @@ export function DiscussionScreen({
   initialTimer,
   startingPlayerName,
   playerNames,
+  imposterClueType = 'category',
   onStartVoting,
 }: DiscussionScreenProps) {
   const [selectedDuration, setSelectedDuration] = useState<TimerDuration>(initialTimer);
@@ -109,14 +111,20 @@ export function DiscussionScreen({
 
   return (
     <div className="flex-1 flex flex-col justify-between px-4 sm:px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-3xl mx-auto w-full space-y-5">
-      {/* Category Header (Never shows secret word) */}
+      {/* Category Header (Never shows secret word or imposter clue word) */}
       <GlassCard variant="champagne" className="text-center space-y-2.5">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[10px] bg-[#DEC492]/15 text-[#DEC492] text-xs font-medium">
           <CategoryIcon name={categoryIcon} className="w-3.5 h-3.5 stroke-[1.75]" />
-          <span>Active Category</span>
+          <span>{imposterClueType === 'category' ? 'Active Category' : 'Discussion Phase'}</span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">{categoryName}</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7]">
+          {imposterClueType === 'category'
+            ? categoryName
+            : imposterClueType === 'related_word'
+            ? 'Related Clue Active'
+            : 'No Hint Mode'}
+        </h1>
 
         <div className="flex items-center justify-center gap-3 text-xs text-[#989AA3] tabular-nums">
           <span className="inline-flex items-center gap-1">
@@ -299,8 +307,9 @@ export function DiscussionScreen({
             <div className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#101114]/55 border border-white/[0.06]">
               <MessageSquare className="w-4 h-4 text-[#DEC492] shrink-0 mt-0.5 stroke-[1.75]" />
               <span>
-                Discuss openly and ask each other questions about the category without naming the
-                secret word.
+                {imposterClueType === 'category'
+                  ? 'Discuss openly and ask each other questions about the category without naming the secret word.'
+                  : 'Discuss openly and ask each other sharp questions without naming the secret word.'}
               </span>
             </div>
             <div className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#101114]/55 border border-white/[0.06]">

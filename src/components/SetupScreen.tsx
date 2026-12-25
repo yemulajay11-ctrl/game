@@ -2,21 +2,31 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
+  Ban,
   Eye,
   EyeOff,
   FolderPlus,
+  Link2,
   Minus,
   Play,
   Plus,
   Search,
   Shuffle,
   Sparkles,
+  Tags,
   Timer,
   Trash2,
   UserPlus,
   Users,
 } from 'lucide-react';
-import type { Category, Difficulty, GameConfig, GameMode, TimerDuration } from '../types/game';
+import type {
+  Category,
+  Difficulty,
+  GameConfig,
+  GameMode,
+  ImposterClueType,
+  TimerDuration,
+} from '../types/game';
 import { clampImposterCount, getMaxImposters, getWordsForDifficulty } from '../utils/gameLogic';
 import { triggerHaptic } from '../utils/haptics';
 import { soundEngine } from '../utils/sound';
@@ -501,6 +511,145 @@ export function SetupScreen({
             Automatically disabled with 1 imposter. Select 2 or more imposters above to configure.
           </p>
         )}
+      </GlassCard>
+
+      {/* 2c. Imposter Clue Mode & Clue Awareness */}
+      <GlassCard className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-[#F5F5F7]">Imposter Clue Mode</h2>
+            <p className="text-xs text-[#989AA3] mt-0.5">
+              Choose what hint imposters receive instead of the secret word.
+            </p>
+          </div>
+          <span className="px-2.5 py-1 rounded-[10px] text-[11px] font-medium bg-[#DEC492]/15 text-[#DEC492]">
+            {config.imposterClueType === 'category'
+              ? 'Category'
+              : config.imposterClueType === 'related_word'
+              ? 'Related Word'
+              : 'No Hint'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {(
+            [
+              {
+                value: 'category' as ImposterClueType,
+                label: 'Category',
+                desc: 'Classic category hint',
+                icon: Tags,
+              },
+              {
+                value: 'related_word' as ImposterClueType,
+                label: 'Related Word',
+                desc: 'Connected word clue',
+                icon: Link2,
+              },
+              {
+                value: 'none' as ImposterClueType,
+                label: 'No Hint',
+                desc: 'Play with no clue',
+                icon: Ban,
+              },
+            ] as const
+          ).map((opt) => {
+            const Icon = opt.icon;
+            const active = config.imposterClueType === opt.value;
+            return (
+              <button
+                key={opt.value}
+                id={`setup-clue-type-${opt.value}-btn`}
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  soundEngine.play('tap');
+                  onChangeConfig({ ...config, imposterClueType: opt.value });
+                }}
+                className={`min-h-[60px] p-3 rounded-[16px] border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
+                  active
+                    ? 'gupt-glass-champagne border-[#DEC492]/60'
+                    : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20'
+                }`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-[10px] shrink-0 flex items-center justify-center ${
+                    active ? 'bg-[#DEC492]/20 text-[#DEC492]' : 'bg-white/[0.05] text-[#989AA3]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 stroke-[1.75]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-[#F5F5F7]">{opt.label}</div>
+                  <div className="text-[11px] text-[#989AA3] mt-0.5 leading-snug">{opt.desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Independent Clue Awareness Setting */}
+        <div
+          className={`pt-3.5 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
+            config.imposterClueType !== 'related_word' ? 'opacity-65' : ''
+          }`}
+        >
+          <div className="space-y-0.5 min-w-0">
+            <div className="text-xs sm:text-sm font-medium text-[#F5F5F7]">
+              Should the imposter know they are receiving a clue?
+            </div>
+            <p className="text-xs text-[#989AA3] leading-snug">
+              {config.imposterClueType === 'related_word'
+                ? config.imposterKnowsClue
+                  ? 'ON — Displays "Your related clue: [Word]" on their card.'
+                  : 'OFF — Displays only the word without explaining it.'
+                : config.imposterClueType === 'category'
+                ? 'Category mode keeps the classic category presentation.'
+                : 'Has no effect in No Hint mode.'}
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Should the imposter know they are receiving a clue?"
+            className="grid grid-cols-2 gap-1 bg-[#101114]/65 p-1 rounded-[12px] border border-white/[0.07] shrink-0 self-start sm:self-center min-w-[132px]"
+          >
+            <button
+              id="setup-clue-awareness-on-btn"
+              type="button"
+              aria-pressed={config.imposterKnowsClue}
+              onClick={() => {
+                triggerHaptic('light');
+                soundEngine.play('tap');
+                onChangeConfig({ ...config, imposterKnowsClue: true });
+              }}
+              className={`min-h-[38px] px-3 rounded-[9px] text-xs font-semibold transition-all cursor-pointer ${
+                config.imposterKnowsClue
+                  ? 'bg-[#DEC492] text-[#101114] shadow'
+                  : 'text-[#989AA3] hover:text-[#F5F5F7]'
+              }`}
+            >
+              ON
+            </button>
+            <button
+              id="setup-clue-awareness-off-btn"
+              type="button"
+              aria-pressed={!config.imposterKnowsClue}
+              onClick={() => {
+                triggerHaptic('light');
+                soundEngine.play('tap');
+                onChangeConfig({ ...config, imposterKnowsClue: false });
+              }}
+              className={`min-h-[38px] px-3 rounded-[9px] text-xs font-semibold transition-all cursor-pointer ${
+                !config.imposterKnowsClue
+                  ? 'bg-[#B8AFDF] text-[#101114] shadow'
+                  : 'text-[#989AA3] hover:text-[#F5F5F7]'
+              }`}
+            >
+              OFF
+            </button>
+          </div>
+        </div>
       </GlassCard>
 
       {/* 3. Difficulty */}
